@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://schema.phpunit.de/12.5/phpunit.xsd" backupGlobals="false" colors="true" bootstrap="../tests/bootstrap.php" cacheDirectory=".phpunit.cache">
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://schema.phpunit.de/12.5/phpunit.xsd" colors="true" failOnDeprecation="true" failOnNotice="true" failOnWarning="true" bootstrap="../tests/bootstrap.php" cacheDirectory=".phpunit.cache">
   <coverage/>
   <php>
     <ini name="error_reporting" value="-1"/>
@@ -19,7 +19,7 @@
       <directory>../tests/Functional/</directory>
     </testsuite>
   </testsuites>
-  <source>
+  <source ignoreSuppressionOfDeprecations="true" ignoreIndirectDeprecations="true" restrictNotices="true" restrictWarnings="true">
     <include>
       <directory suffix=".php">../src/*/</directory>
     </include>
@@ -27,5 +27,10 @@
       <directory>../src/Entity/</directory>
       <directory>../src/Migrations/</directory>
     </exclude>
+    <deprecationTrigger>
+      <method>Doctrine\Deprecations\Deprecation::trigger</method>
+      <method>Doctrine\Deprecations\Deprecation::delegateTriggerToBackend</method>
+      <function>trigger_deprecation</function>
+    </deprecationTrigger>
   </source>
 </phpunit>
