@@ -24,7 +24,7 @@ class DocsNginxRedirectServiceTest extends TestCase
     {
         parent::setUp();
 
-        $redirectRepository = $this->createMock(DocsServerRedirectRepository::class);
+        $redirectRepository = $this->createStub(DocsServerRedirectRepository::class);
         $redirectRepository->method('findAll')->willReturn([
             (new DocsServerRedirect())
                 ->setId(1)

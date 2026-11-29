@@ -59,6 +59,9 @@ class ForgeService
                 ],
             ],
         ]);
+        if (!$response instanceof \SimpleXMLElement) {
+            throw new \RuntimeException('Forge returned no issue for the created issue');
+        }
 
         return new ForgeNewIssue($response);
     }

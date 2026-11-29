@@ -69,7 +69,7 @@ class ComposerJsonUrlShapeTest extends TestCase
     private function buildSubject(): DocumentationBuildInformationService
     {
         $knownDomain = (new KnownRepositoryDomain())->setDomain('allowed.example')->setStatus(RepositoryDomainStatus::ALLOWED);
-        $knownRepositoryDomainRepository = $this->createMock(KnownRepositoryDomainRepository::class);
+        $knownRepositoryDomainRepository = $this->createStub(KnownRepositoryDomainRepository::class);
         $knownRepositoryDomainRepository->method('findOneBy')->willReturn($knownDomain);
 
         return new DocumentationBuildInformationService(

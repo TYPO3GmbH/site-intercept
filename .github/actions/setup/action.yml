@@ -3,7 +3,7 @@ inputs:
   php-version:
     description: PHP version of the runner
     required: false
-    default: '8.2'
+    default: '8.6'
 runs:
   using: composite
   steps:

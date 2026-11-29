@@ -21,7 +21,7 @@ namespace Deployer;
 
 require __DIR__ . '/.github/actions/t3g/deployer/recipe.php';
 
-set('php_version', '8.2');
+set('php_version', '8.6');
 
 set('shared_dirs', [
     'var/docs-build-information',

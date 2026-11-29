@@ -54,6 +54,7 @@ class DocsRenderingControllerTest extends AbstractFunctionalWebTestCase
         self::getContainer()->set('guzzle.client.github', $githubClient);
 
         $generalClient = $this->createMock(Client::class);
+        $generalClient->expects($this->never())->method('request');
 
         $slackClient = $this->createMock(Client::class);
         $slackClient->expects($this->never())->method('request');

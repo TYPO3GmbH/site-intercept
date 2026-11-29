@@ -30,7 +30,7 @@ class DocumentationQuarantineServiceTest extends TestCase
     public function testQuarantineRecordsTheDomainTheRequestWasBlockedOn(): void
     {
         $persisted = null;
-        $entityManager = $this->createMock(EntityManagerInterface::class);
+        $entityManager = $this->createStub(EntityManagerInterface::class);
         $entityManager->method('persist')->willReturnCallback(
             static function (object $entity) use (&$persisted): void {
                 $persisted = $entity;

@@ -42,7 +42,7 @@ class LocalCoreGitService
         GithubUserData $userData,
         GerritCommitMessage $commitMessage
     ): void {
-        $repository = $this->gitService->cloneAndCheckout($this->getRepository(), 'git@github.com:typo3/typo3.git', 'main');
+        $repository = $this->repository = $this->gitService->cloneAndCheckout($this->pullRequestCorePath, 'git@github.com:typo3/typo3.git', 'main');
         $this->enableCommitHook($repository);
 
         $repository->run('clean', ['-d', '-f']);
@@ -60,9 +60,10 @@ class LocalCoreGitService
      */
     public function pushToGerrit(GithubCorePullRequest $pullRequest): GitPushOutput
     {
-        $output = $this->getRepository()->run('push', ['origin', 'HEAD:refs/for/' . $pullRequest->branch]);
+        $process = $this->getRepository()->runProcess('push', ['origin', 'HEAD:refs/for/' . $pullRequest->branch]);
 
-        return new GitPushOutput($output);
+        // git writes the messages of the remote, e.g. the URL of the Gerrit review, to stderr
+        return new GitPushOutput($process->getOutput() . $process->getErrorOutput());
     }
 
     private function getRepository(): Repository

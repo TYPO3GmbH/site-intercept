@@ -95,7 +95,7 @@ class DocumentationBuildInformationServiceTest extends TestCase
     {
         $knownDomain = (new KnownRepositoryDomain())->setDomain($allowedDomain)->setStatus(RepositoryDomainStatus::ALLOWED);
 
-        $knownRepositoryDomainRepository = $this->createMock(KnownRepositoryDomainRepository::class);
+        $knownRepositoryDomainRepository = $this->createStub(KnownRepositoryDomainRepository::class);
         $knownRepositoryDomainRepository->method('findOneBy')->willReturnCallback(
             static fn (array $criteria): ?KnownRepositoryDomain => ($criteria['domain'] ?? null) === $allowedDomain ? $knownDomain : null
         );

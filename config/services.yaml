@@ -138,7 +138,7 @@ services:
 
   App\Strategy\GithubRst\StrategyResolver:
     arguments:
-      $strategies: !tagged 'github_rst_strategy'
+      $strategies: !tagged_iterator 'github_rst_strategy'
 
   App\Strategy\GithubRst\AddedFilesStrategy:
     arguments:

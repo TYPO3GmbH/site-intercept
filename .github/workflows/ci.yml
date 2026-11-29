@@ -142,9 +142,6 @@ jobs:
 
       - name: Run workflow setup
         uses: ./.github/actions/setup
-        with:
-          # Deployer 8 requires PHP 8.3, the build itself targets the platform PHP 8.2 of composer.json
-          php-version: '8.3'
 
       - name: Install Deployer
         run: |

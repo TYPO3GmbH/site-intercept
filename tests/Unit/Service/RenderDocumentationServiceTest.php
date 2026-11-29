@@ -44,7 +44,7 @@ class RenderDocumentationServiceTest extends TestCase
             '{}'
         );
 
-        $buildInformationService = $this->createMock(DocumentationBuildInformationService::class);
+        $buildInformationService = $this->createStub(DocumentationBuildInformationService::class);
         $buildInformationService->method('fetchRemoteComposerJson')->willThrowException(
             new UnknownComposerJsonUrlException('', 1782290340, null, $pushEvent->getUrlToComposerFile(), 'raw.githubusercontent.com')
         );
@@ -57,7 +57,7 @@ class RenderDocumentationServiceTest extends TestCase
         );
 
         $quarantinedDomain = null;
-        $quarantineService = $this->createMock(DocumentationQuarantineService::class);
+        $quarantineService = $this->createStub(DocumentationQuarantineService::class);
         $quarantineService->method('isQuarantined')->willReturn(false);
         $quarantineService->method('quarantine')->willReturnCallback(
             static function (PushEvent $event, string $domain) use (&$quarantinedDomain): DocumentationQuarantine {

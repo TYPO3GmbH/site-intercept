@@ -16,6 +16,11 @@ use App\Service\LocalCoreGitService;
 use GuzzleHttp\Client;
 use GuzzleHttp\Psr7\Response;
 use Redmine\Api\Issue;
+use Redmine\Client\Client as RedmineClient;
+use Redmine\Http\HttpClient;
+use Redmine\Http\HttpFactory;
+use Redmine\Http\Request;
+use Redmine\Http\Response as RedmineResponse;
 use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 use T3G\LibTestHelper\Request\AssertRequestTrait;
 use T3G\LibTestHelper\Request\MockRequest;
@@ -88,22 +93,22 @@ class GithubPullRequestControllerTest extends AbstractFunctionalWebTestCase
         $generalClient = $this->createMock(Client::class);
         $this->assertRequests($generalClient, $generalClientRequestPool);
 
-        $forgeClient = $this->createMock(\Redmine\Client\Client::class);
-        $forgeIssueApi = $this->createMock(Issue::class);
-        $forgeIssueApi->expects($this->once())->method('create')->with([
-            'project_id' => 27,
-            'tracker_id' => 4,
-            'subject' => 'issue title',
-            'description' => "updated body\n\nThis issue was automatically created from https://github.com/psychomieze/TYPO3.CMS/pull/1",
-            'custom_fields' => [
-                [
-                    'id' => 4,
-                    'name' => 'TYPO3 Version',
-                    'value' => 12,
-                ],
-            ],
-        ])->willReturn(new \SimpleXMLElement('<?xml version="1.0"?><root><id>42</id></root>'));
-        $forgeClient->expects($this->once())->method('getApi')->with('issue')->willReturn($forgeIssueApi);
+        // The Redmine API classes are final, the issue API sends its request through the mocked HTTP client
+        $forgeClient = $this->createMockForIntersectionOfInterfaces([RedmineClient::class, HttpClient::class]);
+        $forgeClient->expects($this->once())->method('getApi')->with('issue')->willReturn(Issue::fromHttpClient($forgeClient));
+        $forgeClient->expects($this->once())->method('request')->willReturnCallback(function (Request $request): RedmineResponse {
+            $this->assertSame('POST', $request->getMethod());
+            $this->assertSame('/issues.xml', $request->getPath());
+            $issue = new \SimpleXMLElement($request->getContent());
+            $this->assertSame('27', (string) $issue->project_id);
+            $this->assertSame('4', (string) $issue->tracker_id);
+            $this->assertSame('issue title', (string) $issue->subject);
+            $this->assertSame("updated body\n\nThis issue was automatically created from https://github.com/psychomieze/TYPO3.CMS/pull/1", (string) $issue->description);
+            $this->assertSame('4', (string) $issue->custom_fields->custom_field['id']);
+            $this->assertSame('12', (string) $issue->custom_fields->custom_field->value);
+
+            return HttpFactory::makeResponse(SymfonyResponse::HTTP_CREATED, 'application/xml', '<?xml version="1.0"?><issue><id>42</id></issue>');
+        });
 
         $gitService = $this->createMock(LocalCoreGitService::class);
         $gitService->expects($this->once())->method('commitPatchAsUser');

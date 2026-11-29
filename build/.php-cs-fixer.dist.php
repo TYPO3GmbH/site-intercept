@@ -15,9 +15,12 @@ return (new PhpCsFixer\Config())
     ->setParallelConfig(PhpCsFixer\Runner\Parallel\ParallelConfigFactory::detect())
     ->setCacheFile('.php-cs-fixer.cache')
     ->setRiskyAllowed(true)
+    // php-cs-fixer supports PHP syntax up to 8.5, the code base uses no syntax introduced in PHP 8.6
+    ->setUnsupportedPhpVersionAllowed(true)
     ->setRules([
         '@Symfony' => true,
-        '@PHP83Migration' => true,
+        '@PHP8x5Migration' => true,
+        '@PHPUnit11x0Migration:risky' => true,
         'declare_strict_types' => true,
         'array_syntax' => ['syntax' => 'short'],
         'concat_space' => ['spacing' => 'one'],
