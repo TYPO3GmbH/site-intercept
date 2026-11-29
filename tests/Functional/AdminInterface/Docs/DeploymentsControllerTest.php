@@ -55,7 +55,7 @@ final class DeploymentsControllerTest extends AbstractFunctionalWebTestCase
         $githubClient
             ->expects($this->once())
             ->method('request')
-            ->with('POST', '/repos/TYPO3-Documentation/t3docs-ci-deploy/dispatches', self::anything());
+            ->with('POST', '/repos/TYPO3-Documentation/t3docs-ci-deploy/dispatches', $this->anything());
         self::getContainer()->set('guzzle.client.github', $githubClient);
 
         $this->logInAsDocumentationMaintainer($this->client);
@@ -92,7 +92,7 @@ final class DeploymentsControllerTest extends AbstractFunctionalWebTestCase
         $githubClient
             ->expects($this->once())
             ->method('request')
-            ->with('POST', '/repos/TYPO3-Documentation/t3docs-ci-deploy/dispatches', self::anything());
+            ->with('POST', '/repos/TYPO3-Documentation/t3docs-ci-deploy/dispatches', $this->anything());
         self::getContainer()->set('guzzle.client.github', $githubClient);
 
         $this->logInAsDocumentationMaintainer($this->client);

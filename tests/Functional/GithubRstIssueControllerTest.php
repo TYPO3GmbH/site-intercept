@@ -67,7 +67,7 @@ final class GithubRstIssueControllerTest extends AbstractFunctionalWebTestCase
             ]),
         );
         $generalClient = $this->createMock(Client::class);
-        static::assertRequests($generalClient, $requestPool);
+        $this->assertRequests($generalClient, $requestPool);
 
         $response = new MockRequest($this->client)
             ->withMock('guzzle.client.general', $generalClient)

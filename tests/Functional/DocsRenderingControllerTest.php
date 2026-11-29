@@ -83,7 +83,7 @@ final class DocsRenderingControllerTest extends AbstractFunctionalWebTestCase
         $this->assertRequests($generalClient, $requestPool);
 
         $slackClient = $this->createMock(Client::class);
-        $slackClient->expects($this->once())->method('request')->with('POST', self::anything())->willReturn(new Response(SymfonyResponse::HTTP_OK));
+        $slackClient->expects($this->once())->method('request')->with('POST', $this->anything())->willReturn(new Response(SymfonyResponse::HTTP_OK));
 
         $knownRepositoryDomain = new KnownRepositoryDomain()
             ->setDomain('raw.githubusercontent.com')
@@ -104,7 +104,7 @@ final class DocsRenderingControllerTest extends AbstractFunctionalWebTestCase
         $githubClient
             ->expects($this->once())
             ->method('request')
-            ->with('POST', '/repos/TYPO3-Documentation/t3docs-ci-deploy/dispatches', self::anything())
+            ->with('POST', '/repos/TYPO3-Documentation/t3docs-ci-deploy/dispatches', $this->anything())
             ->willReturn(new Response());
         self::getContainer()->set('guzzle.client.github', $githubClient);
 
@@ -119,7 +119,7 @@ final class DocsRenderingControllerTest extends AbstractFunctionalWebTestCase
         $this->assertRequests($generalClient, $requestPool);
 
         $slackClient = $this->createMock(Client::class);
-        $slackClient->expects($this->once())->method('request')->with('POST', self::anything())->willReturn(new Response(SymfonyResponse::HTTP_OK));
+        $slackClient->expects($this->once())->method('request')->with('POST', $this->anything())->willReturn(new Response(SymfonyResponse::HTTP_OK));
 
         $knownRepositoryDomain = new KnownRepositoryDomain()
             ->setDomain('raw.githubusercontent.com')
@@ -181,7 +181,7 @@ final class DocsRenderingControllerTest extends AbstractFunctionalWebTestCase
         $this->assertRequests($generalClient, $requestPool);
 
         $slackClient = $this->createMock(Client::class);
-        $slackClient->expects($this->once())->method('request')->with('POST', self::anything())->willReturn(new Response(SymfonyResponse::HTTP_OK));
+        $slackClient->expects($this->once())->method('request')->with('POST', $this->anything())->willReturn(new Response(SymfonyResponse::HTTP_OK));
 
         $knownRepositoryDomain = new KnownRepositoryDomain()
             ->setDomain('bitbucket.org')
@@ -262,7 +262,7 @@ final class DocsRenderingControllerTest extends AbstractFunctionalWebTestCase
         $this->assertRequests($generalClient, $requestPool);
 
         $slackClient = $this->createMock(Client::class);
-        $slackClient->expects($this->once())->method('request')->with('POST', self::anything())->willReturn(new Response(SymfonyResponse::HTTP_OK));
+        $slackClient->expects($this->once())->method('request')->with('POST', $this->anything())->willReturn(new Response(SymfonyResponse::HTTP_OK));
 
         $knownRepositoryDomain = new KnownRepositoryDomain()
             ->setDomain('raw.githubusercontent.com')
@@ -302,7 +302,7 @@ final class DocsRenderingControllerTest extends AbstractFunctionalWebTestCase
         $this->assertRequests($generalClient, $requestPool);
 
         $slackClient = $this->createMock(Client::class);
-        $slackClient->expects($this->once())->method('request')->with('POST', self::anything())->willReturn(new Response(SymfonyResponse::HTTP_OK));
+        $slackClient->expects($this->once())->method('request')->with('POST', $this->anything())->willReturn(new Response(SymfonyResponse::HTTP_OK));
 
         $knownRepositoryDomain = new KnownRepositoryDomain()
             ->setDomain('raw.githubusercontent.com')
@@ -344,7 +344,7 @@ final class DocsRenderingControllerTest extends AbstractFunctionalWebTestCase
         self::getContainer()->set('guzzle.client.github', $githubClient);
 
         $slackClient = $this->createMock(Client::class);
-        $slackClient->expects($this->never())->method('request')->with('POST', self::anything());
+        $slackClient->expects($this->never())->method('request')->with('POST', $this->anything());
 
         $response = new MockRequest($this->client)
             ->withMock('guzzle.client.slack', $slackClient)
@@ -355,7 +355,7 @@ final class DocsRenderingControllerTest extends AbstractFunctionalWebTestCase
     public function testGithubBuildIsNotTriggeredDueToMissingDependency(): void
     {
         $slackClient = $this->createMock(Client::class);
-        $slackClient->expects($this->never())->method('request')->with('POST', self::anything());
+        $slackClient->expects($this->never())->method('request')->with('POST', $this->anything());
 
         $requestPool = new RequestPool(
             new RequestExpectation(
@@ -391,12 +391,12 @@ final class DocsRenderingControllerTest extends AbstractFunctionalWebTestCase
         $githubClient
             ->expects($this->once())
             ->method('request')
-            ->with('POST', '/repos/TYPO3-Documentation/t3docs-ci-deploy/dispatches', self::anything())
+            ->with('POST', '/repos/TYPO3-Documentation/t3docs-ci-deploy/dispatches', $this->anything())
             ->willReturn(new Response());
         self::getContainer()->set('guzzle.client.github', $githubClient);
 
         $slackClient = $this->createMock(Client::class);
-        $slackClient->expects($this->once())->method('request')->with('POST', self::anything())->willReturn(new Response(SymfonyResponse::HTTP_OK, [], ''));
+        $slackClient->expects($this->once())->method('request')->with('POST', $this->anything())->willReturn(new Response(SymfonyResponse::HTTP_OK, [], ''));
 
         $requestPool = new RequestPool(
             new RequestExpectation(
@@ -452,7 +452,7 @@ final class DocsRenderingControllerTest extends AbstractFunctionalWebTestCase
     public function testGithubBuildIsNotTriggeredDueToDeletedBranch(): void
     {
         $slackClient = $this->createMock(Client::class);
-        $slackClient->expects($this->never())->method('request')->with('POST', self::anything());
+        $slackClient->expects($this->never())->method('request')->with('POST', $this->anything());
 
         $response = new MockRequest($this->client)
             ->withMock('guzzle.client.slack', $slackClient)
@@ -465,7 +465,7 @@ final class DocsRenderingControllerTest extends AbstractFunctionalWebTestCase
     public function testForgejoBuildIsNotTriggeredDueToDeletedTag(): void
     {
         $slackClient = $this->createMock(Client::class);
-        $slackClient->expects($this->never())->method('request')->with('POST', self::anything());
+        $slackClient->expects($this->never())->method('request')->with('POST', $this->anything());
 
         $response = new MockRequest($this->client)
             ->withMock('guzzle.client.slack', $slackClient)
@@ -478,7 +478,7 @@ final class DocsRenderingControllerTest extends AbstractFunctionalWebTestCase
     public function testGithubPingIsHandled(): void
     {
         $slackClient = $this->createMock(Client::class);
-        $slackClient->expects($this->never())->method('request')->with('POST', self::anything());
+        $slackClient->expects($this->never())->method('request')->with('POST', $this->anything());
 
         $response = new MockRequest($this->client)
             ->withMock('guzzle.client.slack', $slackClient)

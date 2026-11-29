@@ -36,6 +36,8 @@ return (new PhpCsFixer\Config())
             'assertions' => ['assertEquals', 'assertSame', 'assertNotEquals', 'assertNotSame']
         ],
         'php_unit_mock_short_will_return' => true,
+        // Tests call assertions and mock helpers via $this->, not self:: or static::
+        'php_unit_test_case_static_method_calls' => ['call_type' => 'this'],
     ])
     ->setFinder(
         PhpCsFixer\Finder::create()

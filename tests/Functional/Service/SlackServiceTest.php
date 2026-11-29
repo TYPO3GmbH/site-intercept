@@ -30,7 +30,7 @@ final class SlackServiceTest extends KernelTestCase
             ->with(
                 'POST',
                 'http://localhost/slack',
-                self::callback(static function (array $options) use (&$capturedPayload): bool {
+                $this->callback(static function (array $options) use (&$capturedPayload): bool {
                     $capturedPayload = $options['json'] ?? null;
 
                     return true;
