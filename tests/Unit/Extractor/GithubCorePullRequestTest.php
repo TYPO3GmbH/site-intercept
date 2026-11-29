@@ -15,7 +15,7 @@ use App\Exception\DoNotCareException;
 use App\Extractor\GithubCorePullRequest;
 use PHPUnit\Framework\TestCase;
 
-class GithubCorePullRequestTest extends TestCase
+final class GithubCorePullRequestTest extends TestCase
 {
     private array $payload = [
         'action' => 'opened',

@@ -78,7 +78,7 @@ class DocumentationDeployment extends AbstractType
         $builder->addEventListener(FormEvents::PRE_SET_DATA, function (FormEvent $event) use ($optionsStep2, $options) {
             if ($options['step2']) {
                 $repositoryUrl = $event->getData()->getRepositoryUrl();
-                $branches = (new GitRepositoryService())->getBranchesFromRepositoryUrl($repositoryUrl);
+                $branches = new GitRepositoryService()->getBranchesFromRepositoryUrl($repositoryUrl);
                 foreach (array_keys($branches) as $key) {
                     $jar = $this->documentationJarRepository
                         ->findBy([

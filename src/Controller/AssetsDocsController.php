@@ -56,15 +56,11 @@ class AssetsDocsController extends AbstractController
         $extensions = $this->documentationJarRepository->findAvailableCommunityExtensions();
 
         foreach ($extensions as $extension) {
-            if (!isset($aggregatedExtensions[$extension->getExtensionKey()])) {
-                $aggregatedExtensions[$extension->getExtensionKey()] = [
-                    'packageName' => $extension->getPackageName(),
-                    'docs' => [],
-                ];
-            }
-            if (!isset($aggregatedExtensions[$extension->getExtensionKey()]['packageName'])) {
-                $aggregatedExtensions[$extension->getExtensionKey()]['packageName'] = $extension->getPackageName();
-            }
+            $aggregatedExtensions[$extension->getExtensionKey()] ??= [
+                'packageName' => $extension->getPackageName(),
+                'docs' => [],
+            ];
+            $aggregatedExtensions[$extension->getExtensionKey()]['packageName'] ??= $extension->getPackageName();
 
             $aggregatedExtensions[$extension->getExtensionKey()]['docs'][$extension->getBranch()] = [
                 'url' => $this->docsService->generateLinkToDocs($extension),

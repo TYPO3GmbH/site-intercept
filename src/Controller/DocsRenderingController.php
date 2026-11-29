@@ -30,7 +30,7 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\RateLimiter\RateLimit;
-use Symfony\Component\RateLimiter\RateLimiterFactory;
+use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use T3G\Bundle\Keycloak\Security\KeyCloakUser;
 
@@ -44,7 +44,7 @@ class DocsRenderingController extends AbstractController
         private readonly WebHookService $webhookService,
         private readonly HistoryService $historyService,
         private readonly RenderDocumentationService $renderDocumentationService,
-        private readonly RateLimiterFactory $documentationTriggerLimiter,
+        private readonly RateLimiterFactoryInterface $documentationTriggerLimiter,
         private readonly IpAddressService $ipAddressService,
     ) {
     }

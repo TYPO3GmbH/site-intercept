@@ -27,7 +27,7 @@ use Symfony\Component\Validator\Constraints as Assert;
 #[ORM\HasLifecycleCallbacks]
 class DocumentationJar
 {
-    final public const VALID_REPOSITORY_URL_REGEX = '/^https:\/\/[-a-zA-Z0-9_.-\/]{2,300}\.git$/';
+    final public const string VALID_REPOSITORY_URL_REGEX = '/^https:\/\/[-a-zA-Z0-9_.-\/]{2,300}\.git$/';
 
     #[ORM\Id]
     #[ORM\GeneratedValue]

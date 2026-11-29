@@ -71,7 +71,7 @@ class RepositoryUrlUtility
             '{version}' => $branch,
         ];
 
-        return (new GitRepositoryService())->resolvePublicComposerJsonUrl($repoService, $parameters);
+        return new GitRepositoryService()->resolvePublicComposerJsonUrl($repoService, $parameters);
     }
 
     private static function extractFromGithub(string $repositoryUrl, string $branch): string
@@ -83,7 +83,7 @@ class RepositoryUrlUtility
             '{version}' => $branch,
         ];
 
-        return (new GitRepositoryService())->resolvePublicComposerJsonUrl($repoService, $parameters);
+        return new GitRepositoryService()->resolvePublicComposerJsonUrl($repoService, $parameters);
     }
 
     private static function extractFromGitlab(string $repositoryUrl, string $branch): string
@@ -94,7 +94,7 @@ class RepositoryUrlUtility
             '{version}' => $branch,
         ];
 
-        return (new GitRepositoryService())->resolvePublicComposerJsonUrl($repoService, $parameters);
+        return new GitRepositoryService()->resolvePublicComposerJsonUrl($repoService, $parameters);
     }
 
     private static function extractFromSelfHostedBitBucket(string $repositoryUrl, string $branch): string
@@ -116,6 +116,6 @@ class RepositoryUrlUtility
             '{type}' => $tag ? 'tags' : 'heads',
         ];
 
-        return (new GitRepositoryService())->resolvePublicComposerJsonUrl($repoService, $parameters);
+        return new GitRepositoryService()->resolvePublicComposerJsonUrl($repoService, $parameters);
     }
 }

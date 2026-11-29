@@ -243,7 +243,7 @@ readonly class DocumentationBuildInformationService
             $this->entityManager->beginTransaction();
             try {
                 // No entry, yet - create one
-                $documentationJar = (new DocumentationJar())
+                $documentationJar = new DocumentationJar()
                     ->setRepositoryUrl($deploymentInformation->repositoryUrl)
                     ->setPublicComposerJsonUrl($deploymentInformation->publicComposerJsonUrl)
                     ->setVendor($deploymentInformation->vendor)

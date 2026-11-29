@@ -16,7 +16,7 @@ use App\Repository\DocsServerRedirectRepository;
 use App\Service\DocsServerNginxService;
 use PHPUnit\Framework\TestCase;
 
-class DocsNginxRedirectServiceTest extends TestCase
+final class DocsNginxRedirectServiceTest extends TestCase
 {
     private DocsServerNginxService $subject;
 
@@ -24,23 +24,23 @@ class DocsNginxRedirectServiceTest extends TestCase
     {
         parent::setUp();
 
-        $redirectRepository = $this->createMock(DocsServerRedirectRepository::class);
+        $redirectRepository = $this->createStub(DocsServerRedirectRepository::class);
         $redirectRepository->method('findAll')->willReturn([
-            (new DocsServerRedirect())
+            new DocsServerRedirect()
                 ->setId(1)
                 ->setSource('/p/vendor/packageOld/1.0/Foo.html')
                 ->setTarget('/p/vendor/packageNew/1.0/Foo.html')
                 ->setCreatedAt(new \DateTime('2019-03-21 13:00:00'))
                 ->setUpdatedAt(new \DateTime('2019-03-21 13:00:00'))
                 ->setStatusCode(303),
-            (new DocsServerRedirect())
+            new DocsServerRedirect()
                 ->setId(2)
                 ->setSource('/p/vendor/packageOld/2.0/Foo.html')
                 ->setTarget('/p/vendor/packageNew/2.0/Foo.html')
                 ->setCreatedAt(new \DateTime('2019-03-20 13:00:00'))
                 ->setUpdatedAt(new \DateTime('2019-03-20 13:00:00'))
                 ->setStatusCode(302),
-            (new DocsServerRedirect())
+            new DocsServerRedirect()
                 ->setId(3)
                 ->setSource('/typo3cms/extensions/packageOld/1.0/')
                 ->setTarget('/p/vendor/packageOld/1.0/')

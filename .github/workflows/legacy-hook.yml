@@ -25,6 +25,9 @@ jobs:
 
       - name: Run workflow setup
         uses: ./.github/actions/setup
+        with:
+          # The legacy hook is not upgraded together with Intercept, it stays on PHP 8.2
+          php-version: '8.2'
 
       - name: Install dependencies (Composer)
         run: composer install --working-dir=./legacy_hook --prefer-dist --no-progress --no-interaction --ansi
@@ -71,7 +74,8 @@ jobs:
       - name: Install Deployer
         run: |
           composer install --working-dir=build/tools/deployer --no-progress --no-interaction --ansi
-          build/tools/deployer/vendor/bin/dep --version
+          # Without --file, dep loads the root deploy.php, which needs the recipe checkout of the Intercept deployment
+          build/tools/deployer/vendor/bin/dep --version --file=legacy_hook/deploy.php
 
       - name: Deployment
         env:

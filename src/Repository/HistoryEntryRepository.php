@@ -36,7 +36,7 @@ class HistoryEntryRepository extends ServiceEntityRepository
         return $this->createQueryBuilder('h')
             ->andWhere('h.type = :val')
             ->setParameter('val', $type)
-            ->orderBy('h.createdAt', 'DESC')
+            ->orderBy('h.createdAt', \SortDirection::Descending)
             ->setMaxResults($limit)
             ->getQuery()
             ->getResult();

@@ -17,7 +17,7 @@ use App\Extractor\GithubPullRequestIssue;
 use GuzzleHttp\Psr7\Response;
 use PHPUnit\Framework\TestCase;
 
-class GerritCommitMessageTest extends TestCase
+final class GerritCommitMessageTest extends TestCase
 {
     public function testMessageContainsRelevantInformation(): void
     {

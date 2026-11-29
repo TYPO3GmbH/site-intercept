@@ -28,7 +28,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use Symfony\Bundle\SecurityBundle\Security;
 
-class RenderDocumentationServiceTest extends TestCase
+final class RenderDocumentationServiceTest extends TestCase
 {
     /**
      * The quarantined domain is what an admin later allowlists, so it has to be
@@ -44,7 +44,7 @@ class RenderDocumentationServiceTest extends TestCase
             '{}'
         );
 
-        $buildInformationService = $this->createMock(DocumentationBuildInformationService::class);
+        $buildInformationService = $this->createStub(DocumentationBuildInformationService::class);
         $buildInformationService->method('fetchRemoteComposerJson')->willThrowException(
             new UnknownComposerJsonUrlException('', 1782290340, null, $pushEvent->getUrlToComposerFile(), 'raw.githubusercontent.com')
         );
@@ -57,7 +57,7 @@ class RenderDocumentationServiceTest extends TestCase
         );
 
         $quarantinedDomain = null;
-        $quarantineService = $this->createMock(DocumentationQuarantineService::class);
+        $quarantineService = $this->createStub(DocumentationQuarantineService::class);
         $quarantineService->method('isQuarantined')->willReturn(false);
         $quarantineService->method('quarantine')->willReturnCallback(
             static function (PushEvent $event, string $domain) use (&$quarantinedDomain): DocumentationQuarantine {
@@ -69,13 +69,13 @@ class RenderDocumentationServiceTest extends TestCase
 
         $subject = new RenderDocumentationService(
             $buildInformationService,
-            $this->createMock(GithubService::class),
-            new HistoryService($this->createMock(EntityManagerInterface::class)),
+            $this->createStub(GithubService::class),
+            new HistoryService($this->createStub(EntityManagerInterface::class)),
             new NullLogger(),
             $quarantineService,
-            $this->createMock(RepositoryBlacklistEntryRepository::class),
-            $this->createMock(MailService::class),
-            $this->createMock(Security::class),
+            $this->createStub(RepositoryBlacklistEntryRepository::class),
+            $this->createStub(MailService::class),
+            $this->createStub(Security::class),
         );
 
         try {

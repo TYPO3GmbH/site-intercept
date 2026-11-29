@@ -16,7 +16,7 @@ use App\Extractor\GithubUserData;
 use GuzzleHttp\Psr7\Response;
 use PHPUnit\Framework\TestCase;
 
-class GithubUserDataTest extends TestCase
+final class GithubUserDataTest extends TestCase
 {
     public function testConstructorHandlesUsername(): void
     {

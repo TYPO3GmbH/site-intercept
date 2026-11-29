@@ -15,7 +15,7 @@ use App\Utility\RepositoryUrlUtility;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-class RepositoryUrlUtilityTest extends TestCase
+final class RepositoryUrlUtilityTest extends TestCase
 {
     public static function extractRepositoryNameFromCloneUrlDataProvider(): \Iterator
     {

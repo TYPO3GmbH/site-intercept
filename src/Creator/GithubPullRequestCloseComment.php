@@ -21,7 +21,7 @@ class GithubPullRequestCloseComment
     /**
      * Link to contribution guide.
      */
-    private const CONTRIB_GUIDE = 'https://docs.typo3.org/typo3cms/ContributionWorkflowGuide/';
+    private const string CONTRIB_GUIDE = 'https://docs.typo3.org/typo3cms/ContributionWorkflowGuide/';
 
     /**
      * @var string The created comment

@@ -14,7 +14,7 @@ namespace App\Tests\Unit\Extractor;
 use App\Extractor\GitPatchFile;
 use PHPUnit\Framework\TestCase;
 
-class GitPatchFileTest extends TestCase
+final class GitPatchFileTest extends TestCase
 {
     public function testConstructorExtractsFilename(): void
     {

@@ -73,8 +73,8 @@ class DocumentationJarRepository extends ServiceEntityRepository
             ->setParameter('type_short', $typeShort)
             ->setParameter('target_branch_directory', 'draft')
             ->setParameter('status', [DocumentationStatus::STATUS_RENDERING, DocumentationStatus::STATUS_RENDERED])
-            ->orderBy('d.extensionKey', 'ASC')
-            ->addOrderBy('d.branch', 'DESC')
+            ->orderBy('d.extensionKey', \SortDirection::Ascending)
+            ->addOrderBy('d.branch', \SortDirection::Descending)
             ->getQuery()
             ->getResult();
     }

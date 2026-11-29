@@ -15,7 +15,7 @@ use App\Service\GitRepositoryService;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-class GitRepositoryServiceTest extends TestCase
+final class GitRepositoryServiceTest extends TestCase
 {
     private GitRepositoryService $subject;
 

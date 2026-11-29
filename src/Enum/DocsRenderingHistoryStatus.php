@@ -13,23 +13,23 @@ namespace App\Enum;
 
 final class DocsRenderingHistoryStatus
 {
-    public const BLACKLISTED = 'blacklisted';
-    public const RE_RENDER_NEEDED = 're-render-needed';
-    public const NO_COMPOSER_JSON = 'noComposerJson';
-    public const INVALID_COMPOSER_JSON = 'invalidComposerJson';
-    public const UNKNOWN_REPOSITORY_DOMAIN = 'unknownRepositoryDomain';
-    public const INVALID_COMPOSER_JSON_URL = 'invalidComposerJsonUrl';
-    public const PACKAGE_REGISTERED_WITH_DIFFERENT_REPOSITORY = 'packageRegisteredWithDifferentRepository';
-    public const NO_RELEVANT_BRANCH_OR_TAG = 'noRelevantBranchOrTag';
-    public const MISSING_VALUE_IN_COMPOSER_JSON = 'missingValueInComposerJson';
-    public const CORE_DEPENDENCY_NOT_SET = 'coreDependencyNotSet';
-    public const UNSUPPORTED_HOOK = 'unsupportedHook';
-    public const BRANCH_DELETED = 'branchDeleted';
-    public const BRANCH_NO_RST_CHANGES = 'branchNoRstChanges';
-    public const PACKAGE_DELETED = 'packageDeleted';
-    public const TRIGGERED = 'triggered';
-    public const GITHUB_PING = 'githubPing';
-    public const HOOK_INVALID_PAYLOAD = 'invalidPayload';
+    public const string BLACKLISTED = 'blacklisted';
+    public const string RE_RENDER_NEEDED = 're-render-needed';
+    public const string NO_COMPOSER_JSON = 'noComposerJson';
+    public const string INVALID_COMPOSER_JSON = 'invalidComposerJson';
+    public const string UNKNOWN_REPOSITORY_DOMAIN = 'unknownRepositoryDomain';
+    public const string INVALID_COMPOSER_JSON_URL = 'invalidComposerJsonUrl';
+    public const string PACKAGE_REGISTERED_WITH_DIFFERENT_REPOSITORY = 'packageRegisteredWithDifferentRepository';
+    public const string NO_RELEVANT_BRANCH_OR_TAG = 'noRelevantBranchOrTag';
+    public const string MISSING_VALUE_IN_COMPOSER_JSON = 'missingValueInComposerJson';
+    public const string CORE_DEPENDENCY_NOT_SET = 'coreDependencyNotSet';
+    public const string UNSUPPORTED_HOOK = 'unsupportedHook';
+    public const string BRANCH_DELETED = 'branchDeleted';
+    public const string BRANCH_NO_RST_CHANGES = 'branchNoRstChanges';
+    public const string PACKAGE_DELETED = 'packageDeleted';
+    public const string TRIGGERED = 'triggered';
+    public const string GITHUB_PING = 'githubPing';
+    public const string HOOK_INVALID_PAYLOAD = 'invalidPayload';
     public static array $warnings = [
         self::BLACKLISTED,
         self::RE_RENDER_NEEDED,

@@ -1,7 +1,7 @@
 name: intercept
 type: php
 docroot: public
-php_version: "8.2"
+php_version: "8.6"
 webserver_type: nginx-fpm
 xdebug_enabled: false
 additional_hostnames: []
@@ -10,7 +10,7 @@ database:
     type: mariadb
     version: "10.2"
 omit_containers: [db]
-webimage_extra_packages: [php8.2-gmp]
+webimage_extra_packages: [php8.6-gmp]
 use_dns_when_possible: true
 composer_version: "2"
 web_environment: []

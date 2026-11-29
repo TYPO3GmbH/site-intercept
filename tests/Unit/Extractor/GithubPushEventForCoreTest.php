@@ -15,7 +15,7 @@ use App\Exception\DoNotCareException;
 use App\Extractor\GithubPushEventForCore;
 use PHPUnit\Framework\TestCase;
 
-class GithubPushEventForCoreTest extends TestCase
+final class GithubPushEventForCoreTest extends TestCase
 {
     public function testConstructorHandlesPatchMainBranch(): void
     {

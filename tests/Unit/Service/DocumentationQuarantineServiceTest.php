@@ -18,7 +18,7 @@ use App\Service\DocumentationQuarantineService;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\TestCase;
 
-class DocumentationQuarantineServiceTest extends TestCase
+final class DocumentationQuarantineServiceTest extends TestCase
 {
     /**
      * Approving a quarantined entry allowlists the domain it recorded, and that
@@ -30,14 +30,14 @@ class DocumentationQuarantineServiceTest extends TestCase
     public function testQuarantineRecordsTheDomainTheRequestWasBlockedOn(): void
     {
         $persisted = null;
-        $entityManager = $this->createMock(EntityManagerInterface::class);
+        $entityManager = $this->createStub(EntityManagerInterface::class);
         $entityManager->method('persist')->willReturnCallback(
             static function (object $entity) use (&$persisted): void {
                 $persisted = $entity;
             }
         );
 
-        $subject = new DocumentationQuarantineService($entityManager, $this->createMock(DocumentationQuarantineRepository::class));
+        $subject = new DocumentationQuarantineService($entityManager, $this->createStub(DocumentationQuarantineRepository::class));
         $pushEvent = new PushEvent(
             'https://github.com/acme/coolextension.git',
             'main',

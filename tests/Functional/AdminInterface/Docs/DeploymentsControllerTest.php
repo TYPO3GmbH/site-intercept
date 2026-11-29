@@ -21,7 +21,7 @@ use Symfony\Component\HttpFoundation\Response;
 use T3G\LibTestHelper\Database\DatabasePrimer;
 use T3G\LibTestHelper\Request\MockRequest;
 
-class DeploymentsControllerTest extends AbstractFunctionalWebTestCase
+final class DeploymentsControllerTest extends AbstractFunctionalWebTestCase
 {
     use DatabasePrimer;
 
@@ -31,7 +31,7 @@ class DeploymentsControllerTest extends AbstractFunctionalWebTestCase
 
         $this->client = static::createClient();
         $this->prime();
-        (new DeploymentsControllerTestData())->load(
+        new DeploymentsControllerTestData()->load(
             self::$kernel->getContainer()->get('doctrine')->getManager()
         );
 
@@ -45,8 +45,8 @@ class DeploymentsControllerTest extends AbstractFunctionalWebTestCase
         $this->logInAsDocumentationMaintainer($this->client);
         $this->client->request('GET', '/admin/docs/deployments');
         $content = $this->client->getResponse()->getContent();
-        $this->assertStringContainsString('<table class="datatable-table">', $content);
-        $this->assertStringContainsString('typo3/docs-homepage', $content);
+        $this->assertStringContainsString('<table class="datatable-table">', (string) $content);
+        $this->assertStringContainsString('typo3/docs-homepage', (string) $content);
     }
 
     public function testDeleteRenderTableEntries(): void
@@ -55,18 +55,18 @@ class DeploymentsControllerTest extends AbstractFunctionalWebTestCase
         $githubClient
             ->expects($this->once())
             ->method('request')
-            ->with('POST', '/repos/TYPO3-Documentation/t3docs-ci-deploy/dispatches', self::anything());
+            ->with('POST', '/repos/TYPO3-Documentation/t3docs-ci-deploy/dispatches', $this->anything());
         self::getContainer()->set('guzzle.client.github', $githubClient);
 
         $this->logInAsDocumentationMaintainer($this->client);
 
-        $response = (new MockRequest($this->client))
+        $response = new MockRequest($this->client)
             ->setMethod('GET')
             ->setEndPoint('/admin/docs/deployments')
             ->execute();
-        $this->assertStringContainsString('typo3/docs-homepage', $response->getContent());
+        $this->assertStringContainsString('typo3/docs-homepage', (string) $response->getContent());
 
-        $response = (new MockRequest($this->client))
+        $response = new MockRequest($this->client)
             ->setMethod('DELETE')
             ->setEndPoint('/admin/docs/deployments/delete/1')
             ->setBody([
@@ -75,15 +75,15 @@ class DeploymentsControllerTest extends AbstractFunctionalWebTestCase
                 ],
             ])
             ->execute();
-        $this->assertSame(Response::HTTP_FOUND, $response->getStatusCode());
+        $this->assertSame(Response::HTTP_FOUND, $response->getStatusCode(), (string) $response->getContent());
 
         $this->logInAsDocumentationMaintainer($this->client);
 
-        $response = (new MockRequest($this->client))
+        $response = new MockRequest($this->client)
             ->setMethod('GET')
             ->setEndPoint('/admin/docs/deployments')
             ->execute();
-        $this->assertStringContainsString('Deleting', $response->getContent());
+        $this->assertStringContainsString('Deleting', (string) $response->getContent());
     }
 
     public function testApproveEntry(): void
@@ -92,29 +92,29 @@ class DeploymentsControllerTest extends AbstractFunctionalWebTestCase
         $githubClient
             ->expects($this->once())
             ->method('request')
-            ->with('POST', '/repos/TYPO3-Documentation/t3docs-ci-deploy/dispatches', self::anything());
+            ->with('POST', '/repos/TYPO3-Documentation/t3docs-ci-deploy/dispatches', $this->anything());
         self::getContainer()->set('guzzle.client.github', $githubClient);
 
         $this->logInAsDocumentationMaintainer($this->client);
 
-        $response = (new MockRequest($this->client))
+        $response = new MockRequest($this->client)
             ->setMethod('GET')
             ->setEndPoint('/admin/docs/deployments')
             ->execute();
-        $this->assertStringContainsString('Approve documentation', $response->getContent());
+        $this->assertStringContainsString('Approve documentation', (string) $response->getContent());
 
-        $response = (new MockRequest($this->client))
+        $response = new MockRequest($this->client)
             ->setMethod('GET')
             ->setEndPoint('/admin/docs/deployments/approve/10')
             ->execute();
-        $this->assertSame(Response::HTTP_FOUND, $response->getStatusCode());
+        $this->assertSame(Response::HTTP_FOUND, $response->getStatusCode(), (string) $response->getContent());
 
         $this->logInAsDocumentationMaintainer($this->client);
 
-        $response = (new MockRequest($this->client))
+        $response = new MockRequest($this->client)
             ->setMethod('GET')
             ->setEndPoint('/admin/docs/deployments')
             ->execute();
-        $this->assertStringNotContainsString('Approve documentation', $response->getContent());
+        $this->assertStringNotContainsString('Approve documentation', (string) $response->getContent());
     }
 }
