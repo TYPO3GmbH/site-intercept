@@ -16,7 +16,7 @@ use App\Extractor\GithubPullRequestIssue;
 use GuzzleHttp\Psr7\Response;
 use PHPUnit\Framework\TestCase;
 
-class GithubPullRequestIssueTest extends TestCase
+final class GithubPullRequestIssueTest extends TestCase
 {
     private static array $body = [
         'title' => 'Pull request title',

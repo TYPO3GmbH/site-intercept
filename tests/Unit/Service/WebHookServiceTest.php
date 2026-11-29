@@ -23,7 +23,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
 
-class WebHookServiceTest extends TestCase
+final class WebHookServiceTest extends TestCase
 {
     private WebHookService $subject;
 

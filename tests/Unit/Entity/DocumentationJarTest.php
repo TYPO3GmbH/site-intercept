@@ -15,7 +15,7 @@ use App\Entity\DocumentationJar;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-class DocumentationJarTest extends TestCase
+final class DocumentationJarTest extends TestCase
 {
     public static function repositoryUrlDataProvider(): \Iterator
     {

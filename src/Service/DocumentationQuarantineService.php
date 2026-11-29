@@ -38,7 +38,7 @@ class DocumentationQuarantineService
      */
     public function quarantine(PushEvent $pushEvent, string $blockedDomain): DocumentationQuarantine
     {
-        $documentationQuarantine = (new DocumentationQuarantine())
+        $documentationQuarantine = new DocumentationQuarantine()
             ->setDomain($blockedDomain)
             ->setSerializedPushEvent(json_encode($pushEvent, JSON_THROW_ON_ERROR))
             ->setChecksum($this->hash($pushEvent));

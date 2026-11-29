@@ -22,7 +22,7 @@ final readonly class SqlitePerformance implements Middleware
     {
         return new class($driver) extends AbstractDriverMiddleware {
             public function connect(
-                #[SensitiveParameter]
+                #[\SensitiveParameter]
                 array $params,
             ): Connection {
                 $connection = parent::connect($params);

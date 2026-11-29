@@ -19,7 +19,7 @@ use T3G\LibTestHelper\Request\MockRequest;
 use T3G\LibTestHelper\Request\RequestExpectation;
 use T3G\LibTestHelper\Request\RequestPool;
 
-class GithubRstIssueControllerTest extends AbstractFunctionalWebTestCase
+final class GithubRstIssueControllerTest extends AbstractFunctionalWebTestCase
 {
     use AssertRequestTrait;
 
@@ -51,11 +51,11 @@ class GithubRstIssueControllerTest extends AbstractFunctionalWebTestCase
                 'https://raw.githubusercontent.com/TYPO3/TYPO3.CMS/1b5272038f09dd6f9d09736c8f57172c37d33648/typo3/sysext/core/Documentation/Changelog/12.0/Feature-97326-OpenBackendPageFromAdminPanel.rst',
                 $rstFetchRawResponse
             ),
-            (new RequestExpectation(
+            new RequestExpectation(
                 'POST',
                 'https://api.github.com/repos/foobar-documentation/Changelog-To-Doc/issues',
                 new Response(200)
-            ))->withPayload([
+            )->withPayload([
                 'headers' => [
                     'Authorization' => 'token 4711',
                 ],
@@ -67,12 +67,12 @@ class GithubRstIssueControllerTest extends AbstractFunctionalWebTestCase
             ]),
         );
         $generalClient = $this->createMock(Client::class);
-        static::assertRequests($generalClient, $requestPool);
+        $this->assertRequests($generalClient, $requestPool);
 
-        $response = (new MockRequest($this->client))
+        $response = new MockRequest($this->client)
             ->withMock('guzzle.client.general', $generalClient)
             ->execute(require __DIR__ . '/Fixtures/GithubRstIssuePatchRequest.php');
-        $this->assertSame(SymfonyResponse::HTTP_OK, $response->getStatusCode());
+        $this->assertSame(SymfonyResponse::HTTP_OK, $response->getStatusCode(), (string) $response->getContent());
     }
 
     public function testGithubIssueIsNotCreatedForChangesInNonMainBranch(): void
@@ -80,10 +80,10 @@ class GithubRstIssueControllerTest extends AbstractFunctionalWebTestCase
         $generalClient = $this->createMock(Client::class);
         $generalClient->expects($this->never())->method('request');
 
-        $response = (new MockRequest($this->client))
+        $response = new MockRequest($this->client)
             ->withMock('guzzle.client.general', $generalClient)
             ->execute(require __DIR__ . '/Fixtures/GithubRstIssuePatchBackportRequest.php');
-        $this->assertSame(SymfonyResponse::HTTP_OK, $response->getStatusCode());
+        $this->assertSame(SymfonyResponse::HTTP_OK, $response->getStatusCode(), (string) $response->getContent());
     }
 
     public function testGithubIssueIsNotCreatedForChangesWithoutDocsChanges(): void
@@ -91,9 +91,9 @@ class GithubRstIssueControllerTest extends AbstractFunctionalWebTestCase
         $generalClient = $this->createMock(Client::class);
         $generalClient->expects($this->never())->method('request');
 
-        $response = (new MockRequest($this->client))
+        $response = new MockRequest($this->client)
             ->withMock('guzzle.client.general', $generalClient)
             ->execute(require __DIR__ . '/Fixtures/GithubRstIssuePatchNoDocsChangesRequest.php');
-        $this->assertSame(SymfonyResponse::HTTP_OK, $response->getStatusCode());
+        $this->assertSame(SymfonyResponse::HTTP_OK, $response->getStatusCode(), (string) $response->getContent());
     }
 }

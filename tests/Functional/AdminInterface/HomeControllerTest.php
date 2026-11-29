@@ -14,7 +14,7 @@ namespace App\Tests\Functional\AdminInterface;
 use App\Tests\Functional\AbstractFunctionalWebTestCase;
 use Symfony\Component\HttpFoundation\Response;
 
-class HomeControllerTest extends AbstractFunctionalWebTestCase
+final class HomeControllerTest extends AbstractFunctionalWebTestCase
 {
     public function testIndexPageIsRendered(): void
     {

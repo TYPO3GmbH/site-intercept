@@ -13,26 +13,19 @@ namespace App\Twig;
 
 use App\Entity\DocumentationJar;
 use App\Service\DocsService;
-use Twig\Extension\AbstractExtension;
-use Twig\TwigFilter;
+use Twig\Attribute\AsTwigFilter;
 
 /**
  * Twig filter that generates a link for a given documentation record.
  */
-class InterceptLinkToDocsExtension extends AbstractExtension
+class InterceptLinkToDocsExtension
 {
     public function __construct(
         private readonly DocsService $docsService,
     ) {
     }
 
-    public function getFilters(): array
-    {
-        return [
-            new TwigFilter('intercept_link_to_docs', $this->render(...), ['is_safe' => ['html']]),
-        ];
-    }
-
+    #[AsTwigFilter(name: 'intercept_link_to_docs', isSafe: ['html'])]
     public function render(DocumentationJar $documentationJar): string
     {
         return $this->docsService->generateLinkToDocs($documentationJar);

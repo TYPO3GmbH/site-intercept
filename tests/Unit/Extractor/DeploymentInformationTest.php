@@ -18,7 +18,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Bridge\PhpUnit\ClockMock;
 
-class DeploymentInformationTest extends TestCase
+final class DeploymentInformationTest extends TestCase
 {
     public function setUp(): void
     {

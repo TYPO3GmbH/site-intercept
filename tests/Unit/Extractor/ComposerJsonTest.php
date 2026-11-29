@@ -16,7 +16,7 @@ use App\Extractor\ComposerJson;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-class ComposerJsonTest extends TestCase
+final class ComposerJsonTest extends TestCase
 {
     public static function attributesDataProvider(): array
     {

@@ -24,8 +24,8 @@ use Symfony\Component\Routing\RouterInterface;
  */
 readonly class SlackService
 {
-    private const AVATAR_URL = 'https://intercept.typo3.com/build/images/webhookavatars/default.png';
-    private const SOURCE_URL = 'https://github.com/TYPO3GmbH/site-intercept/blob/develop/src/Service/SlackService.php';
+    private const string AVATAR_URL = 'https://intercept.typo3.com/build/images/webhookavatars/default.png';
+    private const string SOURCE_URL = 'https://github.com/TYPO3GmbH/site-intercept/blob/develop/src/Service/SlackService.php';
 
     /**
      * SlackService constructor.

@@ -18,12 +18,11 @@ use App\Tests\Functional\Fixtures\AdminInterface\Docs\RedirectControllerTestData
 use GuzzleHttp\Client;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bridge\PhpUnit\ClockMock;
-use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\HttpFoundation\Response;
 use T3G\LibTestHelper\Database\DatabasePrimer;
 use T3G\LibTestHelper\Request\MockRequest;
 
-class RedirectControllerTest extends AbstractFunctionalWebTestCase
+final class RedirectControllerTest extends AbstractFunctionalWebTestCase
 {
     use DatabasePrimer;
 
@@ -33,7 +32,7 @@ class RedirectControllerTest extends AbstractFunctionalWebTestCase
 
         $this->client = static::createClient();
         $this->prime();
-        (new RedirectControllerTestData())->load(
+        new RedirectControllerTestData()->load(
             self::$kernel->getContainer()->get('doctrine')->getManager()
         );
 
@@ -47,9 +46,9 @@ class RedirectControllerTest extends AbstractFunctionalWebTestCase
         $this->logInAsDocumentationMaintainer($this->client);
         $this->client->request('GET', '/redirect/');
         $content = $this->client->getResponse()->getContent();
-        $this->assertStringContainsString('<table class="datatable-table">', $content);
-        $this->assertStringContainsString('/p/vendor/packageOld/1.0/Foo.html', $content);
-        $this->assertStringContainsString('/p/vendor/packageNew/1.0/Foo.html', $content);
+        $this->assertStringContainsString('<table class="datatable-table">', (string) $content);
+        $this->assertStringContainsString('/p/vendor/packageOld/1.0/Foo.html', (string) $content);
+        $this->assertStringContainsString('/p/vendor/packageNew/1.0/Foo.html', (string) $content);
     }
 
     public function testShowRenderTableWithRedirectEntries(): void
@@ -57,9 +56,9 @@ class RedirectControllerTest extends AbstractFunctionalWebTestCase
         $this->logInAsDocumentationMaintainer($this->client);
         $this->client->request('GET', '/redirect/1');
         $content = $this->client->getResponse()->getContent();
-        $this->assertStringContainsString('<table class="datatable-table">', $content);
-        $this->assertStringContainsString('/p/vendor/packageOld/1.0/Foo.html', $content);
-        $this->assertStringContainsString('/p/vendor/packageNew/1.0/Foo.html', $content);
+        $this->assertStringContainsString('<table class="datatable-table">', (string) $content);
+        $this->assertStringContainsString('/p/vendor/packageOld/1.0/Foo.html', (string) $content);
+        $this->assertStringContainsString('/p/vendor/packageNew/1.0/Foo.html', (string) $content);
     }
 
     public function testEditRenderTableWithRedirectEntries(): void
@@ -67,8 +66,8 @@ class RedirectControllerTest extends AbstractFunctionalWebTestCase
         $this->logInAsDocumentationMaintainer($this->client);
         $this->client->request('GET', '/redirect/1/edit');
         $content = $this->client->getResponse()->getContent();
-        $this->assertStringContainsString('/p/vendor/packageOld/1.0/Foo.html', $content);
-        $this->assertStringContainsString('/p/vendor/packageNew/1.0/Foo.html', $content);
+        $this->assertStringContainsString('/p/vendor/packageOld/1.0/Foo.html', (string) $content);
+        $this->assertStringContainsString('/p/vendor/packageNew/1.0/Foo.html', (string) $content);
     }
 
     public function testUpdateRenderTableWithRedirectEntries(): void
@@ -89,14 +88,14 @@ class RedirectControllerTest extends AbstractFunctionalWebTestCase
 
         $this->logInAsDocumentationMaintainer($this->client);
 
-        $response = (new MockRequest($this->client))
+        $response = new MockRequest($this->client)
             ->setMethod('GET')
             ->setEndPoint('/redirect/1/edit')
             ->execute();
         $content = $response->getContent();
-        $this->assertStringContainsString('/p/vendor/packageOld/1.0/Foo.html', $content);
-        $this->assertStringContainsString('/p/vendor/packageNew/1.0/Foo.html', $content);
-        $this->assertStringContainsString('302', $content);
+        $this->assertStringContainsString('/p/vendor/packageOld/1.0/Foo.html', (string) $content);
+        $this->assertStringContainsString('/p/vendor/packageNew/1.0/Foo.html', (string) $content);
+        $this->assertStringContainsString('302', (string) $content);
 
         $this->rebootState();
 
@@ -104,7 +103,7 @@ class RedirectControllerTest extends AbstractFunctionalWebTestCase
 
         $this->logInAsDocumentationMaintainer($this->client);
 
-        $response = (new MockRequest($this->client))
+        $response = new MockRequest($this->client)
             ->setMethod('POST')
             ->setEndPoint('/redirect/1/edit')
             ->setBody([
@@ -115,15 +114,15 @@ class RedirectControllerTest extends AbstractFunctionalWebTestCase
                 ],
             ])
             ->execute();
-        $this->assertSame(Response::HTTP_FOUND, $response->getStatusCode());
+        $this->assertSame(Response::HTTP_FOUND, $response->getStatusCode(), (string) $response->getContent());
 
         $this->logInAsDocumentationMaintainer($this->client);
 
         $this->client->request('GET', '/redirect/1/edit');
         $content = $this->client->getResponse()->getContent();
-        $this->assertStringContainsString('/p/vendor/packageOld/1.0/Bar.html', $content);
-        $this->assertStringContainsString('/p/vendor/packageNew/1.0/Bar.html', $content);
-        $this->assertStringContainsString('302', $content);
+        $this->assertStringContainsString('/p/vendor/packageOld/1.0/Bar.html', (string) $content);
+        $this->assertStringContainsString('/p/vendor/packageNew/1.0/Bar.html', (string) $content);
+        $this->assertStringContainsString('302', (string) $content);
     }
 
     public function testNewRenderTableWithRedirectEntries(): void
@@ -144,7 +143,7 @@ class RedirectControllerTest extends AbstractFunctionalWebTestCase
 
         $this->logInAsDocumentationMaintainer($this->client);
 
-        $response = (new MockRequest($this->client))
+        $response = new MockRequest($this->client)
             ->setMethod('POST')
             ->setEndPoint('/redirect/new')
             ->setBody([
@@ -155,14 +154,14 @@ class RedirectControllerTest extends AbstractFunctionalWebTestCase
                 ],
             ])
             ->execute();
-        $this->assertSame(Response::HTTP_FOUND, $response->getStatusCode());
+        $this->assertSame(Response::HTTP_FOUND, $response->getStatusCode(), (string) $response->getContent());
 
         $this->logInAsDocumentationMaintainer($this->client);
 
         $this->client->request('GET', '/redirect/');
         $content = $this->client->getResponse()->getContent();
-        $this->assertStringContainsString('/p/vendor/packageOld/4.0/Bar.html', $content);
-        $this->assertStringContainsString('/p/vendor/packageNew/4.0/Bar.html', $content);
+        $this->assertStringContainsString('/p/vendor/packageOld/4.0/Bar.html', (string) $content);
+        $this->assertStringContainsString('/p/vendor/packageNew/4.0/Bar.html', (string) $content);
     }
 
     public function testDeleteRenderTableWithRedirectEntries(): void
@@ -185,8 +184,8 @@ class RedirectControllerTest extends AbstractFunctionalWebTestCase
 
         $this->client->request('GET', '/redirect/');
         $content = $this->client->getResponse()->getContent();
-        $this->assertStringContainsString('/p/vendor/packageOld/1.0/Foo.html', $content);
-        $this->assertStringContainsString('/p/vendor/packageNew/1.0/Foo.html', $content);
+        $this->assertStringContainsString('/p/vendor/packageOld/1.0/Foo.html', (string) $content);
+        $this->assertStringContainsString('/p/vendor/packageNew/1.0/Foo.html', (string) $content);
 
         $this->rebootState();
 
@@ -194,7 +193,7 @@ class RedirectControllerTest extends AbstractFunctionalWebTestCase
 
         $this->logInAsDocumentationMaintainer($this->client);
 
-        $response = (new MockRequest($this->client))
+        $response = new MockRequest($this->client)
             ->setMethod('DELETE')
             ->setEndPoint('/redirect/1')
             ->setBody([
@@ -203,14 +202,14 @@ class RedirectControllerTest extends AbstractFunctionalWebTestCase
                 ],
             ])
             ->execute();
-        $this->assertSame(Response::HTTP_FOUND, $response->getStatusCode());
+        $this->assertSame(Response::HTTP_FOUND, $response->getStatusCode(), (string) $response->getContent());
 
         $this->logInAsDocumentationMaintainer($this->client);
 
         $this->client->request('GET', '/redirect/');
 
         $content = $this->client->getResponse()->getContent();
-        $this->assertStringContainsString('no records found', $content);
+        $this->assertStringContainsString('no records found', (string) $content);
     }
 
     #[DataProvider('invalidRedirectStringsDataProvider')]
@@ -226,13 +225,10 @@ class RedirectControllerTest extends AbstractFunctionalWebTestCase
                 'statusCode' => 303,
             ],
         ]);
-        $this->client->submit($form);
+        $responseCrawler = $this->client->submit($form);
         $response = $this->client->getResponse();
         $this->assertEquals(Response::HTTP_UNPROCESSABLE_ENTITY, $response->getStatusCode());
-        $content = $response->getContent();
 
-        $responseCrawler = new Crawler('');
-        $responseCrawler->addHtmlContent($content);
         $sourceLabel = $responseCrawler->filter('#docs_server_redirect div label')->text();
         $this->assertStringContainsString('Source', $sourceLabel);
     }
@@ -251,13 +247,10 @@ class RedirectControllerTest extends AbstractFunctionalWebTestCase
             ],
         ]);
 
-        $this->client->submit($form);
+        $responseCrawler = $this->client->submit($form);
         $response = $this->client->getResponse();
         $this->assertEquals(Response::HTTP_UNPROCESSABLE_ENTITY, $response->getStatusCode());
-        $content = $response->getContent();
 
-        $responseCrawler = new Crawler('');
-        $responseCrawler->addHtmlContent($content);
         $targetLabel = $responseCrawler->filter('#docs_server_redirect')->children()->getNode(1)->textContent;
         $this->assertStringContainsString('Target', $targetLabel);
     }
@@ -281,7 +274,7 @@ class RedirectControllerTest extends AbstractFunctionalWebTestCase
 
         $this->logInAsDocumentationMaintainer($this->client);
 
-        $response = (new MockRequest($this->client))
+        $response = new MockRequest($this->client)
             ->setMethod('POST')
             ->setEndPoint('/redirect/new')
             ->setBody([
@@ -292,8 +285,8 @@ class RedirectControllerTest extends AbstractFunctionalWebTestCase
                 ],
             ])
             ->execute();
-        $this->assertSame(Response::HTTP_FOUND, $response->getStatusCode());
-        $this->assertStringContainsString('Redirecting to <a href="/redirect/">/redirect/</a>.', $response->getContent());
+        $this->assertSame(Response::HTTP_FOUND, $response->getStatusCode(), (string) $response->getContent());
+        $this->assertStringContainsString('Redirecting to <a href="/redirect/">/redirect/</a>.', (string) $response->getContent());
     }
 
     public static function validRedirectStringsDataProvider(): \Iterator

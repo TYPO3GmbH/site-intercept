@@ -15,7 +15,7 @@ use App\Exception\DoNotCareException;
 use App\Extractor\GithubPushEventForDocs;
 use PHPUnit\Framework\TestCase;
 
-class GithubPushEventForDocsTest extends TestCase
+final class GithubPushEventForDocsTest extends TestCase
 {
     private static array $payload = [
         'ref' => 'refs/tags/1.2.3',

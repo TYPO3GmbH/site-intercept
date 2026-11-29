@@ -31,9 +31,9 @@ final readonly class IpAddressService
         }
 
         foreach ([
-            [$this, 'getGithubAddressPool'],
-            [$this, 'getGitlabAddressPool'],
-            [$this, 'gitBitbucketCloudAddressPool'],
+            $this->getGithubAddressPool(...),
+            $this->getGitlabAddressPool(...),
+            $this->gitBitbucketCloudAddressPool(...),
         ] as $fetcher) {
             $ipAddressPool = $fetcher();
             if (IpUtils::checkIp($ipAddress, $ipAddressPool)) {

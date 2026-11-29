@@ -69,7 +69,7 @@ location ~ ^%s(.*) {
             return null;
         }
 
-        $file = (new Finder())
+        $file = new Finder()
             ->in($this->getStaticDirectory())
             ->files()
             ->name('redirects.conf');

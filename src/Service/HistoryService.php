@@ -35,7 +35,7 @@ final readonly class HistoryService
             'triggeredBy' => $historyEntryDto->triggeredBy,
         ], $data);
 
-        $historyEntry = (new HistoryEntry())
+        $historyEntry = new HistoryEntry()
             ->setType($historyEntryDto->type)
             ->setStatus($historyEntryDto->status)
             ->setData($data);

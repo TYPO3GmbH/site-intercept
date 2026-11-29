@@ -28,7 +28,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Filesystem\Filesystem;
 
-class ComposerJsonUrlShapeTest extends TestCase
+final class ComposerJsonUrlShapeTest extends TestCase
 {
     public static function urlsBuiltForTheSupportedServicesDataProvider(): \Iterator
     {
@@ -68,20 +68,20 @@ class ComposerJsonUrlShapeTest extends TestCase
 
     private function buildSubject(): DocumentationBuildInformationService
     {
-        $knownDomain = (new KnownRepositoryDomain())->setDomain('allowed.example')->setStatus(RepositoryDomainStatus::ALLOWED);
-        $knownRepositoryDomainRepository = $this->createMock(KnownRepositoryDomainRepository::class);
+        $knownDomain = new KnownRepositoryDomain()->setDomain('allowed.example')->setStatus(RepositoryDomainStatus::ALLOWED);
+        $knownRepositoryDomainRepository = $this->createStub(KnownRepositoryDomainRepository::class);
         $knownRepositoryDomainRepository->method('findOneBy')->willReturn($knownDomain);
 
         return new DocumentationBuildInformationService(
             '/tmp',
             'sub',
-            $this->createMock(DocumentationJarRepository::class),
+            $this->createStub(DocumentationJarRepository::class),
             $knownRepositoryDomainRepository,
-            $this->createMock(EntityManagerInterface::class),
-            $this->createMock(Filesystem::class),
+            $this->createStub(EntityManagerInterface::class),
+            $this->createStub(Filesystem::class),
             new Client(['handler' => HandlerStack::create(new MockHandler([new Response(200, [], '{"name": "acme/ext"}')]))]),
-            $this->createMock(SlackService::class),
-            $this->createMock(MailService::class),
+            $this->createStub(SlackService::class),
+            $this->createStub(MailService::class),
         );
     }
 }

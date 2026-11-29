@@ -14,7 +14,7 @@ namespace App\Tests\Unit\Extractor;
 use App\Extractor\GitPushOutput;
 use PHPUnit\Framework\TestCase;
 
-class GitPushOutputTest extends TestCase
+final class GitPushOutputTest extends TestCase
 {
     public function testConstructorExtractsReviewUrl(): void
     {

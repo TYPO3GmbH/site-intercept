@@ -15,7 +15,7 @@ use App\Tests\Functional\Fixtures\AssetsDocsControllerTestData;
 use Symfony\Component\HttpFoundation\Response;
 use T3G\LibTestHelper\Database\DatabasePrimer;
 
-class AssetsDocsControllerTest extends AbstractFunctionalWebTestCase
+final class AssetsDocsControllerTest extends AbstractFunctionalWebTestCase
 {
     use DatabasePrimer;
 
@@ -26,7 +26,7 @@ class AssetsDocsControllerTest extends AbstractFunctionalWebTestCase
         $this->client = static::createClient();
         $this->prime();
 
-        (new AssetsDocsControllerTestData())->load(
+        new AssetsDocsControllerTestData()->load(
             self::$kernel->getContainer()->get('doctrine')->getManager()
         );
     }
@@ -34,7 +34,7 @@ class AssetsDocsControllerTest extends AbstractFunctionalWebTestCase
     public function testManualsJsonContainsCommunityExtensionsOnly(): void
     {
         $this->client->request('GET', '/assets/docs/manuals.json');
-        $this->assertSame(Response::HTTP_OK, $this->client->getResponse()->getStatusCode());
+        $this->assertSame(Response::HTTP_OK, $this->client->getResponse()->getStatusCode(), (string) $this->client->getResponse()->getContent());
         $content = json_decode((string) $this->client->getResponse()->getContent(), true, 512, JSON_THROW_ON_ERROR);
 
         $this->assertArrayHasKey('blog', $content);
@@ -45,7 +45,7 @@ class AssetsDocsControllerTest extends AbstractFunctionalWebTestCase
     public function testManualsJsonContainsMultipleVersionsWithoutDraft(): void
     {
         $this->client->request('GET', '/assets/docs/manuals.json');
-        $this->assertSame(Response::HTTP_OK, $this->client->getResponse()->getStatusCode());
+        $this->assertSame(Response::HTTP_OK, $this->client->getResponse()->getStatusCode(), (string) $this->client->getResponse()->getContent());
         $content = json_decode((string) $this->client->getResponse()->getContent(), true, 512, JSON_THROW_ON_ERROR);
 
         $this->assertArrayHasKey('main', $content['blog']['docs']);
@@ -57,21 +57,21 @@ class AssetsDocsControllerTest extends AbstractFunctionalWebTestCase
     public function testExtensionsJavaScriptContainsCoreAndCommunityExtensionsOnly(): void
     {
         $this->client->request('GET', '/assets/docs/extensions.js');
-        $this->assertSame(Response::HTTP_OK, $this->client->getResponse()->getStatusCode());
+        $this->assertSame(Response::HTTP_OK, $this->client->getResponse()->getStatusCode(), (string) $this->client->getResponse()->getContent());
         $content = $this->client->getResponse()->getContent();
 
-        $this->assertStringContainsString('"key":"t3g\/blog"', $content);
-        $this->assertStringContainsString('"key":"typo3\/cms-felogin"', $content);
-        $this->assertStringContainsString('"key":"georgringer\/news"', $content);
-        $this->assertStringNotContainsString('"key":"docs_that_is_no_extension"', $content);
+        $this->assertStringContainsString('"key":"t3g\/blog"', (string) $content);
+        $this->assertStringContainsString('"key":"typo3\/cms-felogin"', (string) $content);
+        $this->assertStringContainsString('"key":"georgringer\/news"', (string) $content);
+        $this->assertStringNotContainsString('"key":"docs_that_is_no_extension"', (string) $content);
     }
 
     public function testExtensionsJavaScriptContainsMultipleVersionsWithoutDraft(): void
     {
         $this->client->request('GET', '/assets/docs/extensions.js');
-        $this->assertSame(Response::HTTP_OK, $this->client->getResponse()->getStatusCode());
+        $this->assertSame(Response::HTTP_OK, $this->client->getResponse()->getStatusCode(), (string) $this->client->getResponse()->getContent());
         $content = $this->client->getResponse()->getContent();
 
-        $this->assertStringContainsString('"key":"t3g\/blog","extensionKey":"blog","latest":"9.1","versions":{"main":"\/p\/t3g\/blog\/main\/en-us","9.1":"\/typo3cms\/extensions\/blog\/9.1.1","9.0":"\/typo3cms\/extensions\/blog\/9.0.0","8.7":"\/p\/t3g\/blog\/8.7\/en-us"', $content);
+        $this->assertStringContainsString('"key":"t3g\/blog","extensionKey":"blog","latest":"9.1","versions":{"main":"\/p\/t3g\/blog\/main\/en-us","9.1":"\/typo3cms\/extensions\/blog\/9.1.1","9.0":"\/typo3cms\/extensions\/blog\/9.0.0","8.7":"\/p\/t3g\/blog\/8.7\/en-us"', (string) $content);
     }
 }

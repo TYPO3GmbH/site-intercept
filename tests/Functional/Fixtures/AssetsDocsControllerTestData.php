@@ -22,7 +22,7 @@ class AssetsDocsControllerTestData extends Fixture implements OrderedFixtureInte
     public function load(ObjectManager $manager): void
     {
         // Home page
-        $documentationJar = (new DocumentationJar())
+        $documentationJar = new DocumentationJar()
             ->setRepositoryUrl('https://github.com/TYPO3-Documentation/DocsTypo3Org-Homepage.git')
             ->setVendor('typo3')
             ->setName('docs-homepage')
@@ -44,7 +44,7 @@ class AssetsDocsControllerTestData extends Fixture implements OrderedFixtureInte
         $manager->persist($documentationJar);
 
         // Core extension
-        $documentationJar = (new DocumentationJar())
+        $documentationJar = new DocumentationJar()
             ->setRepositoryUrl('https://github.com/TYPO3-CMS/felogin.git')
             ->setVendor('typo3')
             ->setName('cms-felogin')
@@ -65,7 +65,7 @@ class AssetsDocsControllerTestData extends Fixture implements OrderedFixtureInte
             ->setPublicComposerJsonUrl('');
         $manager->persist($documentationJar);
 
-        $documentationJar = (new DocumentationJar())
+        $documentationJar = new DocumentationJar()
             ->setRepositoryUrl('https://github.com/TYPO3-CMS/felogin.git')
             ->setVendor('typo3')
             ->setName('cms-felogin')
@@ -86,7 +86,7 @@ class AssetsDocsControllerTestData extends Fixture implements OrderedFixtureInte
             ->setPublicComposerJsonUrl('');
         $manager->persist($documentationJar);
 
-        $documentationJar = (new DocumentationJar())
+        $documentationJar = new DocumentationJar()
             ->setRepositoryUrl('https://github.com/TYPO3-CMS/felogin.git')
             ->setVendor('typo3')
             ->setName('cms-felogin')
@@ -107,7 +107,7 @@ class AssetsDocsControllerTestData extends Fixture implements OrderedFixtureInte
             ->setPublicComposerJsonUrl('');
         $manager->persist($documentationJar);
 
-        $documentationJar = (new DocumentationJar())
+        $documentationJar = new DocumentationJar()
             ->setRepositoryUrl('https://github.com/TYPO3-CMS/felogin.git')
             ->setVendor('typo3')
             ->setName('cms-felogin')
@@ -128,7 +128,7 @@ class AssetsDocsControllerTestData extends Fixture implements OrderedFixtureInte
             ->setPublicComposerJsonUrl('');
         $manager->persist($documentationJar);
 
-        $documentationJar = (new DocumentationJar())
+        $documentationJar = new DocumentationJar()
             ->setRepositoryUrl('https://github.com/TYPO3-CMS/felogin.git')
             ->setVendor('typo3')
             ->setName('cms-felogin')
@@ -150,7 +150,7 @@ class AssetsDocsControllerTestData extends Fixture implements OrderedFixtureInte
         $manager->persist($documentationJar);
 
         // Community extension
-        $documentationJar = (new DocumentationJar())
+        $documentationJar = new DocumentationJar()
             ->setRepositoryUrl('https://github.com/TYPO3GmbH/blog.git')
             ->setVendor('t3g')
             ->setName('blog')
@@ -171,7 +171,7 @@ class AssetsDocsControllerTestData extends Fixture implements OrderedFixtureInte
             ->setPublicComposerJsonUrl('');
         $manager->persist($documentationJar);
 
-        $documentationJar = (new DocumentationJar())
+        $documentationJar = new DocumentationJar()
             ->setRepositoryUrl('https://github.com/TYPO3GmbH/blog.git')
             ->setVendor('t3g')
             ->setName('blog')
@@ -192,7 +192,7 @@ class AssetsDocsControllerTestData extends Fixture implements OrderedFixtureInte
             ->setPublicComposerJsonUrl('');
         $manager->persist($documentationJar);
 
-        $documentationJar = (new DocumentationJar())
+        $documentationJar = new DocumentationJar()
             ->setRepositoryUrl('https://github.com/TYPO3GmbH/blog.git')
             ->setVendor('t3g')
             ->setName('blog')
@@ -214,7 +214,7 @@ class AssetsDocsControllerTestData extends Fixture implements OrderedFixtureInte
         $manager->persist($documentationJar);
 
         // Community extension (main only)
-        $documentationJar = (new DocumentationJar())
+        $documentationJar = new DocumentationJar()
             ->setRepositoryUrl('https://github.com/georgringer/news.git')
             ->setVendor('georgringer')
             ->setName('news')
