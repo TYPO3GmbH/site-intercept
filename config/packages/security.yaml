@@ -19,11 +19,6 @@ security:
     # Admin role has documentation maintainer automatically
     ROLE_ADMIN: ROLE_DOCUMENTATION_MAINTAINER
 
-  # Easy way to control access for large sections of your site
-  # Note: Only the *first* access control that matches will be used
-  access_control:
-    - { path: ^/admin/login$, role: IS_AUTHENTICATED_ANONYMOUSLY }
-
 when@test:
     security:
         password_hashers:
