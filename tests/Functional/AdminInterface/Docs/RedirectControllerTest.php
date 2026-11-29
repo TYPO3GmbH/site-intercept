@@ -18,7 +18,6 @@ use App\Tests\Functional\Fixtures\AdminInterface\Docs\RedirectControllerTestData
 use GuzzleHttp\Client;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bridge\PhpUnit\ClockMock;
-use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\HttpFoundation\Response;
 use T3G\LibTestHelper\Database\DatabasePrimer;
 use T3G\LibTestHelper\Request\MockRequest;
@@ -226,13 +225,10 @@ final class RedirectControllerTest extends AbstractFunctionalWebTestCase
                 'statusCode' => 303,
             ],
         ]);
-        $this->client->submit($form);
+        $responseCrawler = $this->client->submit($form);
         $response = $this->client->getResponse();
         $this->assertEquals(Response::HTTP_UNPROCESSABLE_ENTITY, $response->getStatusCode());
-        $content = $response->getContent();
 
-        $responseCrawler = new Crawler('');
-        $responseCrawler->addHtmlContent($content);
         $sourceLabel = $responseCrawler->filter('#docs_server_redirect div label')->text();
         $this->assertStringContainsString('Source', $sourceLabel);
     }
@@ -251,13 +247,10 @@ final class RedirectControllerTest extends AbstractFunctionalWebTestCase
             ],
         ]);
 
-        $this->client->submit($form);
+        $responseCrawler = $this->client->submit($form);
         $response = $this->client->getResponse();
         $this->assertEquals(Response::HTTP_UNPROCESSABLE_ENTITY, $response->getStatusCode());
-        $content = $response->getContent();
 
-        $responseCrawler = new Crawler('');
-        $responseCrawler->addHtmlContent($content);
         $targetLabel = $responseCrawler->filter('#docs_server_redirect')->children()->getNode(1)->textContent;
         $this->assertStringContainsString('Target', $targetLabel);
     }
