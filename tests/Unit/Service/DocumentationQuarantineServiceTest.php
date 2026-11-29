@@ -18,7 +18,7 @@ use App\Service\DocumentationQuarantineService;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\TestCase;
 
-class DocumentationQuarantineServiceTest extends TestCase
+final class DocumentationQuarantineServiceTest extends TestCase
 {
     /**
      * Approving a quarantined entry allowlists the domain it recorded, and that
@@ -37,7 +37,7 @@ class DocumentationQuarantineServiceTest extends TestCase
             }
         );
 
-        $subject = new DocumentationQuarantineService($entityManager, $this->createMock(DocumentationQuarantineRepository::class));
+        $subject = new DocumentationQuarantineService($entityManager, $this->createStub(DocumentationQuarantineRepository::class));
         $pushEvent = new PushEvent(
             'https://github.com/acme/coolextension.git',
             'main',

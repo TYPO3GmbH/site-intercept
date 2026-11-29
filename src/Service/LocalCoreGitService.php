@@ -68,9 +68,7 @@ class LocalCoreGitService
 
     private function getRepository(): Repository
     {
-        if (null === $this->repository) {
-            $this->repository = $this->gitService->getRepository($this->pullRequestCorePath);
-        }
+        $this->repository ??= $this->gitService->getRepository($this->pullRequestCorePath);
 
         return $this->repository;
     }

@@ -28,7 +28,7 @@ use GuzzleHttp\Psr7\Response;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Filesystem\Filesystem;
 
-class DocumentationBuildInformationServiceTest extends TestCase
+final class DocumentationBuildInformationServiceTest extends TestCase
 {
     /**
      * A redirect must not be able to take the request to a domain the allowlist
@@ -93,7 +93,7 @@ class DocumentationBuildInformationServiceTest extends TestCase
      */
     private function buildSubject(string $allowedDomain, array $responses): DocumentationBuildInformationService
     {
-        $knownDomain = (new KnownRepositoryDomain())->setDomain($allowedDomain)->setStatus(RepositoryDomainStatus::ALLOWED);
+        $knownDomain = new KnownRepositoryDomain()->setDomain($allowedDomain)->setStatus(RepositoryDomainStatus::ALLOWED);
 
         $knownRepositoryDomainRepository = $this->createStub(KnownRepositoryDomainRepository::class);
         $knownRepositoryDomainRepository->method('findOneBy')->willReturnCallback(
@@ -103,13 +103,13 @@ class DocumentationBuildInformationServiceTest extends TestCase
         return new DocumentationBuildInformationService(
             '/tmp',
             'sub',
-            $this->createMock(DocumentationJarRepository::class),
+            $this->createStub(DocumentationJarRepository::class),
             $knownRepositoryDomainRepository,
-            $this->createMock(EntityManagerInterface::class),
-            $this->createMock(Filesystem::class),
+            $this->createStub(EntityManagerInterface::class),
+            $this->createStub(Filesystem::class),
             new Client(['handler' => HandlerStack::create(new MockHandler($responses))]),
-            $this->createMock(SlackService::class),
-            $this->createMock(MailService::class),
+            $this->createStub(SlackService::class),
+            $this->createStub(MailService::class),
         );
     }
 }

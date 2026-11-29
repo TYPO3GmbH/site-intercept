@@ -28,9 +28,9 @@ use Symfony\Component\Validator\Constraints as Assert;
 #[ORM\Table('redirect')]
 class DocsServerRedirect
 {
-    final public const STATUS_CODE_302 = 302; // Found
-    final public const STATUS_CODE_303 = 303; // See Other
-    final public const STATUS_CODE_307 = 307; // Temporary Redirect
+    final public const int STATUS_CODE_302 = 302; // Found
+    final public const int STATUS_CODE_303 = 303; // See Other
+    final public const int STATUS_CODE_307 = 307; // Temporary Redirect
     public static array $allowedStatusCodes = [
         self::STATUS_CODE_302,
         self::STATUS_CODE_303,

@@ -34,7 +34,7 @@ final class IpAddressServiceTest extends KernelTestCase
     #[DataProvider('privateIpAddressIsIgnoredDataProvider')]
     public function testPrivateIpAddressIsIgnored(string $ipAddress): void
     {
-        $generalClient = $this->createMock(Client::class);
+        $generalClient = $this->createStub(Client::class);
         self::getContainer()->set('guzzle.client.general', $generalClient);
 
         $ipAddressService = self::getContainer()->get(IpAddressService::class);

@@ -135,7 +135,7 @@ class WebHookService
         }
 
         $versionString = str_replace(['refs/tags/', 'refs/heads/'], '', (string) $payload->ref);
-        $urlToComposerFile = (new GitRepositoryService())
+        $urlToComposerFile = new GitRepositoryService()
             ->resolvePublicComposerJsonUrlByPayload($payload, GitRepositoryService::SERVICE_GITLAB);
 
         return [new PushEvent($repositoryUrl, $versionString, $urlToComposerFile, $content)];
@@ -255,7 +255,7 @@ class WebHookService
             $this->assertForgejoPayloadIsComplete($payload);
         }
         $versionString = str_replace(['refs/tags/', 'refs/heads/'], '', (string) $payload->ref);
-        $urlToComposerFile = (new GitRepositoryService())
+        $urlToComposerFile = new GitRepositoryService()
             ->resolvePublicComposerJsonUrlByPayload($payload, $repoService);
 
         return [new PushEvent($repositoryUrl, $versionString, $urlToComposerFile, $content)];
@@ -320,7 +320,7 @@ class WebHookService
         if (is_int(strpos($repositoryUrl, '/commits/'))) {
             $repositoryUrl = substr($repositoryUrl, 0, strpos($repositoryUrl, '/commits/'));
         }
-        $urlToComposerFile = (new GitRepositoryService())
+        $urlToComposerFile = new GitRepositoryService()
             ->resolvePublicComposerJsonUrlByPayload($payload, GitRepositoryService::SERVICE_BITBUCKET_CLOUD);
 
         return new PushEvent($repositoryUrl, $versionString, $urlToComposerFile, json_encode($payload, JSON_THROW_ON_ERROR));
@@ -352,7 +352,7 @@ class WebHookService
             throw new UnsupportedWebHookRequestException('Private repositories are not supported.', 1594283381);
         }
 
-        $urlToComposerFile = (new GitRepositoryService())
+        $urlToComposerFile = new GitRepositoryService()
             ->resolvePublicComposerJsonUrlByPayload($payload, GitRepositoryService::SERVICE_BITBUCKET_SERVER);
 
         return new PushEvent($repositoryUrl, $versionString, $urlToComposerFile, json_encode($payload, JSON_THROW_ON_ERROR));

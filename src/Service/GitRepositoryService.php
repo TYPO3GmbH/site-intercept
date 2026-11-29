@@ -16,13 +16,13 @@ use Symfony\Component\Process\Process;
 
 class GitRepositoryService
 {
-    final public const SERVICE_BITBUCKET_CLOUD = 'bitbucket-cloud';
-    final public const SERVICE_BITBUCKET_SERVER = 'bitbucket-server';
-    final public const SERVICE_GITHUB = 'github';
-    final public const SERVICE_GITLAB = 'gitlab';
-    final public const SERVICE_FORGEJO = 'forgejo';
+    final public const string SERVICE_BITBUCKET_CLOUD = 'bitbucket-cloud';
+    final public const string SERVICE_BITBUCKET_SERVER = 'bitbucket-server';
+    final public const string SERVICE_GITHUB = 'github';
+    final public const string SERVICE_GITLAB = 'gitlab';
+    final public const string SERVICE_FORGEJO = 'forgejo';
 
-    final public const SERVICE_NAMES = [
+    final public const array SERVICE_NAMES = [
         self::SERVICE_GITHUB => 'GitHub',
         self::SERVICE_GITLAB => 'GitLab',
         self::SERVICE_BITBUCKET_CLOUD => 'Bitbucket Cloud',

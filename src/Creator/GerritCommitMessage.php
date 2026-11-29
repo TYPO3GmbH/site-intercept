@@ -20,9 +20,9 @@ use App\Extractor\GithubPullRequestIssue;
  */
 class GerritCommitMessage
 {
-    private const MAX_CHARS_PER_LINE = 74;
-    private const LF = "\n";
-    private const DOUBLE_LF = "\n\n";
+    private const int MAX_CHARS_PER_LINE = 74;
+    private const string LF = "\n";
+    private const string DOUBLE_LF = "\n\n";
 
     /**
      * @var string The created commit message

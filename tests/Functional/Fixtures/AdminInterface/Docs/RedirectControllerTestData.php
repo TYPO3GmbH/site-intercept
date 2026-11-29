@@ -20,7 +20,7 @@ class RedirectControllerTestData extends Fixture implements OrderedFixtureInterf
 {
     public function load(ObjectManager $manager): void
     {
-        $redirect = (new DocsServerRedirect())
+        $redirect = new DocsServerRedirect()
             ->setId(1)
             ->setSource('/p/vendor/packageOld/1.0/Foo.html')
             ->setTarget('/p/vendor/packageNew/1.0/Foo.html');

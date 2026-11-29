@@ -65,7 +65,7 @@ final class QuarantinedDocumentationsController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             $domain = $quarantinedDocumentation->getDomain();
 
-            $knownRepositoryDomain = (new KnownRepositoryDomain())
+            $knownRepositoryDomain = new KnownRepositoryDomain()
                 ->setDomain($domain)
                 ->setStatus(RepositoryDomainStatus::ALLOWED);
             $this->entityManager->persist($knownRepositoryDomain);
@@ -113,7 +113,7 @@ final class QuarantinedDocumentationsController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             $domain = $quarantinedDocumentation->getDomain();
 
-            $knownRepositoryDomain = (new KnownRepositoryDomain())
+            $knownRepositoryDomain = new KnownRepositoryDomain()
                 ->setDomain($domain)
                 ->setStatus(RepositoryDomainStatus::DISALLOWED);
             $this->entityManager->persist($knownRepositoryDomain);

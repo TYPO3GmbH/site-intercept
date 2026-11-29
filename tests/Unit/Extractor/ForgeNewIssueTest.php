@@ -14,7 +14,7 @@ namespace App\Tests\Unit\Extractor;
 use App\Extractor\ForgeNewIssue;
 use PHPUnit\Framework\TestCase;
 
-class ForgeNewIssueTest extends TestCase
+final class ForgeNewIssueTest extends TestCase
 {
     public function testConstructorExtractsValues(): void
     {

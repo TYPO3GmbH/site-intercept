@@ -112,7 +112,7 @@ readonly class DocumentationService
                 continue;
             }
 
-            $doc = (new DocumentationJar())
+            $doc = new DocumentationJar()
                 ->setRepositoryUrl($documentationJar->getRepositoryUrl())
                 ->setBranch($branchName);
             try {
@@ -205,7 +205,7 @@ readonly class DocumentationService
     public function handleNewRepository(DocumentationJar $documentationJar): void
     {
         // No need to filter these anymore, this is already done in the service
-        $branches = (new GitRepositoryService())->getBranchesFromRepositoryUrl($documentationJar->getRepositoryUrl());
+        $branches = new GitRepositoryService()->getBranchesFromRepositoryUrl($documentationJar->getRepositoryUrl());
 
         $this->handleBranches($branches, $documentationJar);
 

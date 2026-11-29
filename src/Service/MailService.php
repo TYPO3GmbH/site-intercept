@@ -79,7 +79,7 @@ readonly class MailService
         $subject = $template->renderBlock('subject', $templateVariables);
         $html = $template->renderBlock('body_html', $templateVariables);
         $text = $template->renderBlock('body_text', $templateVariables);
-        $text = implode("\n", array_map(static fn ($item) => trim($item), explode("\n", $text)));
+        $text = implode("\n", array_map(trim(...), explode("\n", $text)));
 
         $message = new Email();
         $message

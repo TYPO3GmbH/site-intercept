@@ -21,8 +21,8 @@ use Ramsey\Uuid\Uuid;
  */
 class GithubPushEventForCore
 {
-    private const TYPE_PATCH = 'patch';
-    private const TYPE_TAG = 'tag';
+    private const string TYPE_PATCH = 'patch';
+    private const string TYPE_TAG = 'tag';
 
     /**
      * @var string|null used especially in logging as context

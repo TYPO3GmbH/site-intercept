@@ -15,7 +15,7 @@ use App\Creator\GithubPullRequestCloseComment;
 use App\Extractor\GitPushOutput;
 use PHPUnit\Framework\TestCase;
 
-class GithubPullRequestCloseCommentTest extends TestCase
+final class GithubPullRequestCloseCommentTest extends TestCase
 {
     public function testMessageContainsRelevantInformation(): void
     {

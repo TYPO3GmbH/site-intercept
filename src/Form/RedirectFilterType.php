@@ -30,9 +30,4 @@ class RedirectFilterType extends AbstractType
                 'label' => 'Search',
             ]);
     }
-
-    public function getName(): string
-    {
-        return 'redirectFilter';
-    }
 }

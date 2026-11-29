@@ -28,7 +28,7 @@ use T3G\LibTestHelper\Request\MockRequest;
 use T3G\LibTestHelper\Request\RequestExpectation;
 use T3G\LibTestHelper\Request\RequestPool;
 
-class DocsRenderingControllerTest extends AbstractFunctionalWebTestCase
+final class DocsRenderingControllerTest extends AbstractFunctionalWebTestCase
 {
     use DatabasePrimer;
     use AssertRequestTrait;
@@ -59,11 +59,11 @@ class DocsRenderingControllerTest extends AbstractFunctionalWebTestCase
         $slackClient = $this->createMock(Client::class);
         $slackClient->expects($this->never())->method('request');
 
-        $response = (new MockRequest($this->client))
+        $response = new MockRequest($this->client)
             ->withMock('guzzle.client.slack', $slackClient)
             ->withMock('guzzle.client.general', $generalClient)
             ->execute(require __DIR__ . '/Fixtures/DocsToBambooGoodRequest.php');
-        $this->assertSame(SymfonyResponse::HTTP_UNPROCESSABLE_ENTITY, $response->getStatusCode());
+        $this->assertSame(SymfonyResponse::HTTP_UNPROCESSABLE_ENTITY, $response->getStatusCode(), (string) $response->getContent());
     }
 
     public function testGithubBuildIsNotTriggeredWithNewRepo(): void
@@ -85,17 +85,17 @@ class DocsRenderingControllerTest extends AbstractFunctionalWebTestCase
         $slackClient = $this->createMock(Client::class);
         $slackClient->expects($this->once())->method('request')->with('POST', self::anything())->willReturn(new Response(SymfonyResponse::HTTP_OK));
 
-        $knownRepositoryDomain = (new KnownRepositoryDomain())
+        $knownRepositoryDomain = new KnownRepositoryDomain()
             ->setDomain('raw.githubusercontent.com')
             ->setStatus(RepositoryDomainStatus::ALLOWED);
         $this->getEntityManager()->persist($knownRepositoryDomain);
         $this->getEntityManager()->flush();
 
-        $response = (new MockRequest($this->client))
+        $response = new MockRequest($this->client)
             ->withMock('guzzle.client.slack', $slackClient)
             ->withMock('guzzle.client.general', $generalClient)
             ->execute(require __DIR__ . '/Fixtures/DocsToBambooGoodRequest.php');
-        $this->assertSame(SymfonyResponse::HTTP_NO_CONTENT, $response->getStatusCode());
+        $this->assertSame(SymfonyResponse::HTTP_NO_CONTENT, $response->getStatusCode(), (string) $response->getContent());
     }
 
     public function testGithubBuildIsTriggered(): void
@@ -121,17 +121,17 @@ class DocsRenderingControllerTest extends AbstractFunctionalWebTestCase
         $slackClient = $this->createMock(Client::class);
         $slackClient->expects($this->once())->method('request')->with('POST', self::anything())->willReturn(new Response(SymfonyResponse::HTTP_OK));
 
-        $knownRepositoryDomain = (new KnownRepositoryDomain())
+        $knownRepositoryDomain = new KnownRepositoryDomain()
             ->setDomain('raw.githubusercontent.com')
             ->setStatus(RepositoryDomainStatus::ALLOWED);
         $this->getEntityManager()->persist($knownRepositoryDomain);
         $this->getEntityManager()->flush();
 
-        $response = (new MockRequest($this->client))
+        $response = new MockRequest($this->client)
             ->withMock('guzzle.client.slack', $slackClient)
             ->withMock('guzzle.client.general', $generalClient)
             ->execute(require __DIR__ . '/Fixtures/DocsToBambooGoodRequest.php');
-        $this->assertSame(SymfonyResponse::HTTP_NO_CONTENT, $response->getStatusCode());
+        $this->assertSame(SymfonyResponse::HTTP_NO_CONTENT, $response->getStatusCode(), (string) $response->getContent());
 
         $this->rebootState();
 
@@ -153,16 +153,16 @@ class DocsRenderingControllerTest extends AbstractFunctionalWebTestCase
         $generalClient = $this->createMock(Client::class);
         $this->assertRequests($generalClient, $requestPool);
 
-        $response = (new MockRequest($this->client))
+        $response = new MockRequest($this->client)
             ->withMock('guzzle.client.slack', $slackClient)
             ->withMock('guzzle.client.general', $generalClient)
             ->execute(require __DIR__ . '/Fixtures/DocsToBambooGoodRequest.php');
-        $this->assertSame(SymfonyResponse::HTTP_NO_CONTENT, $response->getStatusCode());
+        $this->assertSame(SymfonyResponse::HTTP_NO_CONTENT, $response->getStatusCode(), (string) $response->getContent());
     }
 
     public function testGithubBuildForMultipleBranchesIsTriggered(): void
     {
-        $githubClient = $this->createMock(Client::class);
+        $githubClient = $this->createStub(Client::class);
         self::getContainer()->set('guzzle.client.github', $githubClient);
 
         $requestPool = new RequestPool(
@@ -183,17 +183,17 @@ class DocsRenderingControllerTest extends AbstractFunctionalWebTestCase
         $slackClient = $this->createMock(Client::class);
         $slackClient->expects($this->once())->method('request')->with('POST', self::anything())->willReturn(new Response(SymfonyResponse::HTTP_OK));
 
-        $knownRepositoryDomain = (new KnownRepositoryDomain())
+        $knownRepositoryDomain = new KnownRepositoryDomain()
             ->setDomain('bitbucket.org')
             ->setStatus(RepositoryDomainStatus::ALLOWED);
         $this->getEntityManager()->persist($knownRepositoryDomain);
         $this->getEntityManager()->flush();
 
-        $response = (new MockRequest($this->client))
+        $response = new MockRequest($this->client)
             ->withMock('guzzle.client.slack', $slackClient)
             ->withMock('guzzle.client.general', $generalClient)
             ->execute(require __DIR__ . '/Fixtures/DocsToBambooGoodRequestMultiBranch.php');
-        $this->assertSame(SymfonyResponse::HTTP_NO_CONTENT, $response->getStatusCode());
+        $this->assertSame(SymfonyResponse::HTTP_NO_CONTENT, $response->getStatusCode(), (string) $response->getContent());
 
         $this->rebootState();
 
@@ -234,11 +234,11 @@ class DocsRenderingControllerTest extends AbstractFunctionalWebTestCase
             )
         );
 
-        $response = (new MockRequest($this->client))
+        $response = new MockRequest($this->client)
             ->withMock('guzzle.client.slack', $slackClient)
             ->withMock('guzzle.client.general', $generalClient)
             ->execute(require __DIR__ . '/Fixtures/DocsToBambooGoodRequestMultiBranch.php');
-        $this->assertSame(SymfonyResponse::HTTP_NO_CONTENT, $response->getStatusCode());
+        $this->assertSame(SymfonyResponse::HTTP_NO_CONTENT, $response->getStatusCode(), (string) $response->getContent());
     }
 
     /**
@@ -264,17 +264,17 @@ class DocsRenderingControllerTest extends AbstractFunctionalWebTestCase
         $slackClient = $this->createMock(Client::class);
         $slackClient->expects($this->once())->method('request')->with('POST', self::anything())->willReturn(new Response(SymfonyResponse::HTTP_OK));
 
-        $knownRepositoryDomain = (new KnownRepositoryDomain())
+        $knownRepositoryDomain = new KnownRepositoryDomain()
             ->setDomain('raw.githubusercontent.com')
             ->setStatus(RepositoryDomainStatus::ALLOWED);
         $this->getEntityManager()->persist($knownRepositoryDomain);
         $this->getEntityManager()->flush();
 
-        $response = (new MockRequest($this->client))
+        $response = new MockRequest($this->client)
             ->withMock('guzzle.client.slack', $slackClient)
             ->withMock('guzzle.client.general', $generalClient)
             ->execute(require __DIR__ . '/Fixtures/DocsToBambooGoodRequestNoDocsChanges.php');
-        $this->assertSame(SymfonyResponse::HTTP_NO_CONTENT, $response->getStatusCode());
+        $this->assertSame(SymfonyResponse::HTTP_NO_CONTENT, $response->getStatusCode(), (string) $response->getContent());
 
         $this->rebootState();
 
@@ -304,17 +304,17 @@ class DocsRenderingControllerTest extends AbstractFunctionalWebTestCase
         $slackClient = $this->createMock(Client::class);
         $slackClient->expects($this->once())->method('request')->with('POST', self::anything())->willReturn(new Response(SymfonyResponse::HTTP_OK));
 
-        $knownRepositoryDomain = (new KnownRepositoryDomain())
+        $knownRepositoryDomain = new KnownRepositoryDomain()
             ->setDomain('raw.githubusercontent.com')
             ->setStatus(RepositoryDomainStatus::ALLOWED);
         $this->getEntityManager()->persist($knownRepositoryDomain);
         $this->getEntityManager()->flush();
 
-        $response = (new MockRequest($this->client))
+        $response = new MockRequest($this->client)
             ->withMock('guzzle.client.slack', $slackClient)
             ->withMock('guzzle.client.general', $generalClient)
             ->execute(require __DIR__ . '/Fixtures/DocsToBambooGoodRequest.php');
-        $this->assertSame(SymfonyResponse::HTTP_NO_CONTENT, $response->getStatusCode());
+        $this->assertSame(SymfonyResponse::HTTP_NO_CONTENT, $response->getStatusCode(), (string) $response->getContent());
 
         $this->rebootState();
 
@@ -330,11 +330,11 @@ class DocsRenderingControllerTest extends AbstractFunctionalWebTestCase
         $generalClient = $this->createMock(Client::class);
         $generalClient->expects($this->never())->method('request');
 
-        $response = (new MockRequest($this->client))
+        $response = new MockRequest($this->client)
             ->withMock('guzzle.client.slack', $slackClient)
             ->withMock('guzzle.client.general', $generalClient)
             ->execute(require __DIR__ . '/Fixtures/DocsToBambooGoodRequestNoDocsChanges.php');
-        $this->assertSame(SymfonyResponse::HTTP_NO_CONTENT, $response->getStatusCode());
+        $this->assertSame(SymfonyResponse::HTTP_NO_CONTENT, $response->getStatusCode(), (string) $response->getContent());
     }
 
     public function testGithubBuildIsNotTriggered(): void
@@ -346,10 +346,10 @@ class DocsRenderingControllerTest extends AbstractFunctionalWebTestCase
         $slackClient = $this->createMock(Client::class);
         $slackClient->expects($this->never())->method('request')->with('POST', self::anything());
 
-        $response = (new MockRequest($this->client))
+        $response = new MockRequest($this->client)
             ->withMock('guzzle.client.slack', $slackClient)
             ->execute(require __DIR__ . '/Fixtures/DocsToBambooBadRequest.php');
-        $this->assertSame(SymfonyResponse::HTTP_UNPROCESSABLE_ENTITY, $response->getStatusCode());
+        $this->assertSame(SymfonyResponse::HTTP_UNPROCESSABLE_ENTITY, $response->getStatusCode(), (string) $response->getContent());
     }
 
     public function testGithubBuildIsNotTriggeredDueToMissingDependency(): void
@@ -367,19 +367,19 @@ class DocsRenderingControllerTest extends AbstractFunctionalWebTestCase
         $generalClient = $this->createMock(Client::class);
         $this->assertRequests($generalClient, $requestPool);
 
-        $knownRepositoryDomain = (new KnownRepositoryDomain())
+        $knownRepositoryDomain = new KnownRepositoryDomain()
             ->setDomain('raw.githubusercontent.com')
             ->setStatus(RepositoryDomainStatus::ALLOWED);
         $this->getEntityManager()->persist($knownRepositoryDomain);
         $this->getEntityManager()->flush();
 
-        $response = (new MockRequest($this->client))
+        $response = new MockRequest($this->client)
             ->withMock('guzzle.client.slack', $slackClient)
             ->withMock('guzzle.client.general', $generalClient)
             ->execute(require __DIR__ . '/Fixtures/DocsToBambooGoodRequest.php');
 
         $this->assertSame('Dependencies are not fulfilled. See https://intercept.typo3.com for more information.', $response->getContent());
-        $this->assertSame(SymfonyResponse::HTTP_UNPROCESSABLE_ENTITY, $response->getStatusCode());
+        $this->assertSame(SymfonyResponse::HTTP_UNPROCESSABLE_ENTITY, $response->getStatusCode(), (string) $response->getContent());
     }
 
     /**
@@ -408,18 +408,18 @@ class DocsRenderingControllerTest extends AbstractFunctionalWebTestCase
         $generalClient = $this->createMock(Client::class);
         $this->assertRequests($generalClient, $requestPool);
 
-        $knownRepositoryDomain = (new KnownRepositoryDomain())
+        $knownRepositoryDomain = new KnownRepositoryDomain()
             ->setDomain('raw.githubusercontent.com')
             ->setStatus(RepositoryDomainStatus::ALLOWED);
         $this->getEntityManager()->persist($knownRepositoryDomain);
         $this->getEntityManager()->flush();
 
-        $response = (new MockRequest($this->client))
+        $response = new MockRequest($this->client)
             ->withMock('guzzle.client.slack', $slackClient)
             ->withMock('guzzle.client.general', $generalClient)
             ->execute(require __DIR__ . '/Fixtures/DocsToBambooGoodRequest.php');
 
-        $this->assertSame(SymfonyResponse::HTTP_NO_CONTENT, $response->getStatusCode());
+        $this->assertSame(SymfonyResponse::HTTP_NO_CONTENT, $response->getStatusCode(), (string) $response->getContent());
 
         $this->rebootState();
 
@@ -441,12 +441,12 @@ class DocsRenderingControllerTest extends AbstractFunctionalWebTestCase
         $generalClient = $this->createMock(Client::class);
         $this->assertRequests($generalClient, $requestPool);
 
-        $response = (new MockRequest($this->client))
+        $response = new MockRequest($this->client)
             ->withMock('guzzle.client.slack', $slackClient)
             ->withMock('guzzle.client.general', $generalClient)
             ->execute(require __DIR__ . '/Fixtures/DocsToBambooGoodRequest.php');
 
-        $this->assertSame(SymfonyResponse::HTTP_NO_CONTENT, $response->getStatusCode());
+        $this->assertSame(SymfonyResponse::HTTP_NO_CONTENT, $response->getStatusCode(), (string) $response->getContent());
     }
 
     public function testGithubBuildIsNotTriggeredDueToDeletedBranch(): void
@@ -454,12 +454,12 @@ class DocsRenderingControllerTest extends AbstractFunctionalWebTestCase
         $slackClient = $this->createMock(Client::class);
         $slackClient->expects($this->never())->method('request')->with('POST', self::anything());
 
-        $response = (new MockRequest($this->client))
+        $response = new MockRequest($this->client)
             ->withMock('guzzle.client.slack', $slackClient)
             ->execute(require __DIR__ . '/Fixtures/DocsToBambooGithubDeletedBranchRequest.php');
 
         $this->assertSame('The branch in this push event has been deleted.', $response->getContent());
-        $this->assertSame(SymfonyResponse::HTTP_NOT_FOUND, $response->getStatusCode());
+        $this->assertSame(SymfonyResponse::HTTP_NOT_FOUND, $response->getStatusCode(), (string) $response->getContent());
     }
 
     public function testForgejoBuildIsNotTriggeredDueToDeletedTag(): void
@@ -467,12 +467,12 @@ class DocsRenderingControllerTest extends AbstractFunctionalWebTestCase
         $slackClient = $this->createMock(Client::class);
         $slackClient->expects($this->never())->method('request')->with('POST', self::anything());
 
-        $response = (new MockRequest($this->client))
+        $response = new MockRequest($this->client)
             ->withMock('guzzle.client.slack', $slackClient)
             ->execute(require __DIR__ . '/Fixtures/DocsToBambooForgejoDeletedTagRequest.php');
 
         $this->assertSame('The branch in this push event has been deleted.', $response->getContent());
-        $this->assertSame(SymfonyResponse::HTTP_NOT_FOUND, $response->getStatusCode());
+        $this->assertSame(SymfonyResponse::HTTP_NOT_FOUND, $response->getStatusCode(), (string) $response->getContent());
     }
 
     public function testGithubPingIsHandled(): void
@@ -480,11 +480,11 @@ class DocsRenderingControllerTest extends AbstractFunctionalWebTestCase
         $slackClient = $this->createMock(Client::class);
         $slackClient->expects($this->never())->method('request')->with('POST', self::anything());
 
-        $response = (new MockRequest($this->client))
+        $response = new MockRequest($this->client)
             ->withMock('guzzle.client.slack', $slackClient)
             ->execute(require __DIR__ . '/Fixtures/DocsToBambooGithubPingRequest.php');
 
-        $this->assertSame(SymfonyResponse::HTTP_OK, $response->getStatusCode());
-        $this->assertStringContainsString('github ping', $response->getContent());
+        $this->assertSame(SymfonyResponse::HTTP_OK, $response->getStatusCode(), (string) $response->getContent());
+        $this->assertStringContainsString('github ping', (string) $response->getContent());
     }
 }

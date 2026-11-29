@@ -47,9 +47,4 @@ class DocsDeploymentFilterType extends AbstractType
                 'label' => 'Search',
             ]);
     }
-
-    public function getName(): string
-    {
-        return 'docsDeploymentFilter';
-    }
 }
