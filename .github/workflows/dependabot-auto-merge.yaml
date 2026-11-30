@@ -4,7 +4,9 @@ on: pull_request
 jobs:
   dependabot:
     runs-on: ubuntu-latest
-    if: ${{ github.actor == 'dependabot[bot]' }}
+    # Only pull requests that Dependabot opened in this repository. github.actor is not enough: it is the last
+    # user who acted on the pull request, which an attacker can make Dependabot (confused deputy).
+    if: ${{ github.event.pull_request.user.login == 'dependabot[bot]' && github.event.pull_request.head.repo.full_name == github.repository }}
     # Write access only for this job, which only runs for pull requests of Dependabot.
     # Enabling auto-merge needs contents: write, approving and commenting needs pull-requests: write.
     permissions:
