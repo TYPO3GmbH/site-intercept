@@ -1,14 +1,15 @@
 name: Dependabot auto-merge
 on: pull_request
 
-permissions:
-  pull-requests: write
-
 jobs:
   dependabot:
-    environment: dependabot-auto-merge
     runs-on: ubuntu-latest
     if: ${{ github.actor == 'dependabot[bot]' }}
+    # Write access only for this job, which only runs for pull requests of Dependabot.
+    # Enabling auto-merge needs contents: write, approving and commenting needs pull-requests: write.
+    permissions:
+      contents: write
+      pull-requests: write
     steps:
       - name: Dependabot metadata
         id: dependabot-metadata
