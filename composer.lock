@@ -8695,12 +8695,12 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/TYPO3GmbH/symfony-template-bundle.git",
-                "reference": "62b23f59bae36154968958a78f3fb500b1a286e1"
+                "reference": "8b318ae2ff6c4c7376f7372d7d4f774b260d0aa1"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/TYPO3GmbH/symfony-template-bundle/zipball/62b23f59bae36154968958a78f3fb500b1a286e1",
-                "reference": "62b23f59bae36154968958a78f3fb500b1a286e1",
+                "url": "https://api.github.com/repos/TYPO3GmbH/symfony-template-bundle/zipball/8b318ae2ff6c4c7376f7372d7d4f774b260d0aa1",
+                "reference": "8b318ae2ff6c4c7376f7372d7d4f774b260d0aa1",
                 "shasum": "",
                 "mirrors": [
                     {
@@ -8733,7 +8733,7 @@
                 "symfony/phpunit-bridge": "^6.4 || ^7.4 || ^8.0",
                 "symfony/validator": "^6.4 || ^7.4",
                 "symfony/webpack-encore-bundle": "^2.4",
-                "t3g/hottie-ui": "^0.2.12"
+                "t3g/hottie-ui": "^1.0"
             },
             "suggest": {
                 "symfony/webpack-encore-bundle": "Needed to support encore entrypoints."
@@ -8795,8 +8795,8 @@
                 "source": "https://github.com/TYPO3GmbH/symfony-template-bundle/tree/task/remove-styleguide",
                 "issues": "https://github.com/TYPO3GmbH/symfony-template-bundle/issues"
             },
-            "time": "2026-12-16T11:39:14+00:00",
-            "published-time": "2026-12-16T11:39:22+00:00"
+            "time": "2026-12-17T14:05:06+00:00",
+            "published-time": "2026-12-17T14:05:14+00:00"
         },
         {
             "name": "t3g/symfony-usercentrics-bundle",
