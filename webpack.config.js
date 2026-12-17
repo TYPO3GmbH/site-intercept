@@ -30,10 +30,6 @@ Encore
 
     .enableSourceMaps(!Encore.isProduction())
     .enableVersioning()
-    // Babel 8 removed useBuiltIns and corejs from preset-env, the polyfills are added by this plugin
-    .configureBabel((config) => {
-        config.plugins.push(['polyfill-corejs3', { method: 'usage-global', version: '3.51' }]);
-    })
     .copyFiles({
         from: './assets/images',
         to: 'images/[path][name].[hash:8].[ext]'
