@@ -5,15 +5,12 @@
         "@babel/core": "^8.0.0",
         "@babel/preset-env": "^8.0.0",
         "@symfony/webpack-encore": "^7.2.1",
-        "babel-plugin-polyfill-corejs3": "^1.0.0",
-        "core-js": "^3.51.0",
         "webpack": "^5.82",
         "webpack-cli": "^7.0.0"
     },
     "license": "UNLICENSED",
     "browserslist": [
-        "last 2 versions",
-        "ios >= 8"
+        "defaults and fully supports es6-module"
     ],
     "private": true,
     "scripts": {
