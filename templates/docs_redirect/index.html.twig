@@ -159,77 +159,22 @@
         {% frame %}
             <h2>Recent actions</h2>
             <div class="card">
-                <div class="message-list">
-                    {% for log in logMessages %}
-                        <div class="message message-info">
-                            <div class="message-badge">
-                                {% if log.data.triggeredBy == 'api' %}
-                                    <span class="badge badge-secondary">API</span>
-                                {% elseif log.data.triggeredBy == 'interface' %}
-                                    <span class="badge badge-secondary">WEB</span>
-                                {% elseif log.data.triggeredBy == 'CLI' %}
-                                    <span class="badge badge-secondary">CLI</span>
-                                {% endif %}
-                            </div>
-                            <div class="message-body">
-                                <div class="message-meta">
-                                    <span class="message-date">
-                                        {{ localdatetime(log.createdAt) }}
-                                    </span>
-                                    {% if log.data.user is defined %}
-                                        <span class="message-user">- by {{ log.data.user }}</span>
-                                    {% endif %}
-                                </div>
-                                <div class="message-text">
-                                    {% if log.data.link is defined %}
-                                        <a href="{{ log.data.link }}">
-                                            {% if log.data.message is defined %}
-                                                {{ log.data.message }}
-                                            {% endif %}
-                                        </a>
-                                    {% else %}
-                                        {% if log.data.message is defined %}
-                                            {{ log.data.message }}
-                                        {% endif %}
-                                    {% endif %}
-                                </div>
-                                <div class="message-detail">
-                                    {% if log.data.bambooKey is defined %}
-                                        <div class="message-detail-item">
-                                            <span class="message-detail-key">Bamboo key</span>
-                                            <span class="message-detail-value">{{ log.data.bambooKey }}</span>
-                                        </div>
-                                    {% endif %}
-                                    {% if log.data.subType is defined %}
-                                        <div class="message-detail-item">
-                                            <span class="message-detail-key">Action</span>
-                                            <span class="message-detail-value">{{ log.data.subType }}</span>
-                                        </div>
-                                    {% endif %}
-                                    {% if log.data.redirect is defined %}
-                                        {% if log.data.redirect.id is defined %}
-                                            <div class="message-detail-item">
-                                                <span class="message-detail-key">ID</span>
-                                                <span class="message-detail-value">{{ log.data.redirect.id }}</span>
-                                            </div>
-                                        {% endif %}
-                                        {% if log.data.redirect.source is defined %}
-                                            <div class="message-detail-item">
-                                                <span class="message-detail-key">Source</span>
-                                                <span class="message-detail-value">{{ log.data.redirect.source }}</span>
-                                            </div>
-                                        {% endif %}
-                                        {% if log.data.redirect.target is defined %}
-                                            <div class="message-detail-item">
-                                                <span class="message-detail-key">Target</span>
-                                                <span class="message-detail-value">{{ log.data.redirect.target }}</span>
-                                            </div>
-                                        {% endif %}
-                                    {% endif %}
-                                </div>
-                            </div>
-                        </div>
-                    {% endfor %}
+                <div class="card-body">
+                    <ol class="timeline-list">
+                        {% for log in logMessages %}
+                            {{ macros.history_entry(
+                                log,
+                                log.data.message ?? null,
+                                {
+                                    'Bamboo key': log.data.bambooKey ?? null,
+                                    'Action': log.data.subType ?? null,
+                                    'ID': log.data.redirect.id ?? null,
+                                    'Source': log.data.redirect.source ?? null,
+                                    'Target': log.data.redirect.target ?? null,
+                                }
+                            ) }}
+                        {% endfor %}
+                    </ol>
                 </div>
             </div>
         {% endframe %}

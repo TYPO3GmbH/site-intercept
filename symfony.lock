@@ -335,9 +335,6 @@
             "config/packages/sentry.yaml"
         ]
     },
-    "setasign/fpdi": {
-        "version": "v2.3.6"
-    },
     "spomky-labs/base64url": {
         "version": "v2.0.2"
     },

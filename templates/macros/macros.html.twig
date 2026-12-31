@@ -11,3 +11,30 @@
         {{ label }}
     </a>
 {% endmacro %}
+
+{% macro history_entry(log, message, details, tone = 'info') %}
+    {% set icons = {success: 'actions-check', warning: 'actions-exclamation', info: 'actions-info'} %}
+    {% set triggers = {api: 'API', interface: 'WEB', cli: 'CLI'} %}
+    <li class="timeline-entry">
+        <span class="timeline-icon timeline-icon-{{ tone }}" aria-hidden="true">{{ icon(icons[tone]) }}</span>
+        <div class="timeline-body">
+            <p class="timeline-line">
+                {% if message %}
+                    <strong class="timeline-name">
+                        {%- if log.data.link is defined %}<a href="{{ log.data.link }}">{{ message }}</a>{% else %}{{ message }}{% endif -%}
+                    </strong>
+                {% endif %}
+                {% if log.data.user is defined %}
+                    <span class="timeline-event">by {{ log.data.user }}</span>
+                {% endif %}
+                <time class="timeline-time" datetime="{{ log.createdAt|date('c') }}">{{ localdatetime(log.createdAt) }}</time>
+                {% if triggers[log.data.triggeredBy] is defined %}
+                    <span class="badge badge-secondary">{{ triggers[log.data.triggeredBy] }}</span>
+                {% endif %}
+            </p>
+            {% for label, value in details|filter(value => value is not null) %}
+                <p class="timeline-text">{{ label }}: {{ value }}</p>
+            {% endfor %}
+        </div>
+    </li>
+{% endmacro %}
