@@ -20,6 +20,7 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\IsCsrfTokenValid;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 class BlacklistController extends AbstractController
@@ -32,8 +33,9 @@ class BlacklistController extends AbstractController
     ) {
     }
 
-    #[Route(path: '/admin/docs/deployments/blacklist/{documentationJarId}', name: 'admin_docs_deployments_blacklist_action', requirements: ['documentationJarId' => '\d+'])]
+    #[Route(path: '/admin/docs/deployments/blacklist/{documentationJarId}', name: 'admin_docs_deployments_blacklist_action', requirements: ['documentationJarId' => '\d+'], methods: ['POST'])]
     #[IsGranted('ROLE_DOCUMENTATION_MAINTAINER')]
+    #[IsCsrfTokenValid('docs_admin_action')]
     public function blacklist(int $documentationJarId): Response
     {
         $originalJar = $this->documentationJarRepository->find($documentationJarId);
@@ -71,8 +73,9 @@ class BlacklistController extends AbstractController
         );
     }
 
-    #[Route(path: '/admin/docs/deployments/blacklist/delete/{entryId}', name: 'admin_docs_deployments_blacklist_delete_action', requirements: ['entryId' => '\d+'])]
+    #[Route(path: '/admin/docs/deployments/blacklist/delete/{entryId}', name: 'admin_docs_deployments_blacklist_delete_action', requirements: ['entryId' => '\d+'], methods: ['POST'])]
     #[IsGranted('ROLE_DOCUMENTATION_MAINTAINER')]
+    #[IsCsrfTokenValid('docs_admin_action')]
     public function blacklistDelete(int $entryId): Response
     {
         $entry = $this->repositoryBlacklistEntryRepository->find($entryId);

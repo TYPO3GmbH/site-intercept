@@ -55,6 +55,10 @@ final readonly class RenderDocumentationService
         $userIdentifier = $this->security->getUser() instanceof KeyCloakUser ? $this->security->getUser()->getDisplayName() : 'Anon.';
 
         try {
+            if (!RepositoryUrlUtility::isComposerJsonUrlOfRepository($pushEvent->getUrlToComposerFile(), $pushEvent->getRepositoryUrl(), $pushEvent->getVersionString())) {
+                throw new InvalidComposerJsonUrlException('URL to composer.json does not belong to the push', 1798478883, null, $pushEvent->getUrlToComposerFile());
+            }
+
             $this->documentationBuildInformationService->updateLastHit(RepositoryUrlUtility::getNormalizedDomain($pushEvent->getUrlToComposerFile()));
 
             $composerJson = $this->documentationBuildInformationService->fetchRemoteComposerJson($pushEvent->getUrlToComposerFile());

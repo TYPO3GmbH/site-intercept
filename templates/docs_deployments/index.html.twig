@@ -102,29 +102,31 @@
                             </td>
                             {% if is_granted('ROLE_DOCUMENTATION_MAINTAINER') %}
                                 <td data-type="actions" data-label="Actions">
+                                    <form method="post">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('docs_admin_action') }}">
                                     {% if deployment.isRenderable() %}
-                                        <a class="datatable-action" title="Re-render documentation" href="{{ path('admin_docs_render', {documentation: deployment.id}) }}">
+                                        <button type="submit" class="datatable-action" title="Re-render documentation" formaction="{{ path('admin_docs_render', {documentation: deployment.id}) }}">
                                             <span class="datatable-action-icon">{{ icon('actions-refresh') }}</span>
                                             <span class="datatable-action-label datatable-visually-hidden">Re-render documentation</span>
-                                        </a>
+                                        </button>
                                     {% endif %}
 
                                     {% if is_granted('ROLE_ADMIN') and deployment.status == 0 %}
-                                        <a class="datatable-action" title="Reset rendering status" href="{{ path('admin_docs_deployments_reset_action', {documentationJarId: deployment.id}) }}">
+                                        <button type="submit" class="datatable-action" title="Reset rendering status" formaction="{{ path('admin_docs_deployments_reset_action', {documentationJarId: deployment.id}) }}">
                                             <span class="datatable-action-icon">{{ icon('actions-undo') }}</span>
                                             <span class="datatable-action-label datatable-visually-hidden">Reset rendering status</span>
-                                        </a>
+                                        </button>
                                     {% endif %}
 
                                     {% if deployment.getStatus() == "4" %}
-                                        <a class="datatable-action" title="Approve documentation" href="{{ path('admin_docs_deployments_approve_action', {documentationJarId: deployment.id}) }}">
+                                        <button type="submit" class="datatable-action" title="Approve documentation" formaction="{{ path('admin_docs_deployments_approve_action', {documentationJarId: deployment.id}) }}">
                                             <span class="datatable-action-icon">{{ icon('actions-check') }}</span>
                                             <span class="datatable-action-label datatable-visually-hidden">Approve documentation</span>
-                                        </a>
-                                        <a class="datatable-action" title="Blacklist repository" href="{{ path('admin_docs_deployments_blacklist_action', {documentationJarId: deployment.id}) }}">
+                                        </button>
+                                        <button type="submit" class="datatable-action" title="Blacklist repository" formaction="{{ path('admin_docs_deployments_blacklist_action', {documentationJarId: deployment.id}) }}">
                                             <span class="datatable-action-icon">{{ icon('actions-ban') }}</span>
                                             <span class="datatable-action-label datatable-visually-hidden">Blacklist repository</span>
-                                        </a>
+                                        </button>
                                     {% endif %}
 
                                     {% if deployment.isDeletable() %}
@@ -133,6 +135,7 @@
                                             <span class="datatable-action-label datatable-visually-hidden">Delete</span>
                                         </a>
                                     {% endif %}
+                                    </form>
                                 </td>
                             {% endif %}
                         </tr>

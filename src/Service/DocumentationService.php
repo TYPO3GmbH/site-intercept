@@ -138,6 +138,20 @@ readonly class DocumentationService
                 continue;
             }
 
+            // Render only versions of the package that this record was approved for
+            if ($deploymentInformation->packageName !== $documentationJar->getPackageName()) {
+                $this->logger->warning('Cannot render documentation: Version belongs to another package', [
+                    'type' => 'docsRendering',
+                    'status' => 'commandFailed',
+                    'triggeredBy' => 'CLI',
+                    'repository' => $documentationJar->getRepositoryUrl(),
+                    'branch' => $branchName,
+                    'package' => $documentationJar->getPackageName(),
+                    'packageOfVersion' => $deploymentInformation->packageName,
+                ]);
+                continue;
+            }
+
             $this->enrichWithDeploymentInformation($doc, $deploymentInformation);
 
             $doc

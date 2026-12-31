@@ -12,6 +12,7 @@ declare(strict_types=1);
 namespace App\Utility;
 
 use App\Service\GitRepositoryService;
+use GuzzleHttp\Psr7\Exception\MalformedUriException;
 use GuzzleHttp\Psr7\Uri;
 
 class RepositoryUrlUtility
@@ -44,6 +45,52 @@ class RepositoryUrlUtility
         $normalizedHost = preg_replace('/^www\./', '', $normalizedHost);
 
         return $normalizedHost;
+    }
+
+    /**
+     * A hook payload holds the repository url and the parts of the composer.json url in
+     * separate fields, so nothing but this comparison ties the two urls together. The
+     * version is a part of it, because the composer.json has to describe that version.
+     */
+    public static function isComposerJsonUrlOfRepository(string $composerJsonUrl, string $repositoryUrl, string $version): bool
+    {
+        try {
+            $composerJsonUri = new Uri($composerJsonUrl);
+            $repositoryUri = new Uri($repositoryUrl);
+        } catch (MalformedUriException) {
+            return false;
+        }
+
+        $composerJsonHost = self::getNormalizedDomain($composerJsonUri);
+        if ('raw.githubusercontent.com' === $composerJsonHost) {
+            $composerJsonHost = 'github.com';
+        }
+
+        if ($composerJsonHost !== self::getNormalizedDomain($repositoryUri)) {
+            return false;
+        }
+
+        // Owner and repository names are not case-sensitive, so the whole address is compared in lower case
+        $composerJsonPath = strtolower($composerJsonUri->getPath());
+        $composerJsonQuery = strtolower(rawurldecode($composerJsonUri->getQuery()));
+        $repositoryPath = strtolower((string) preg_replace('/\.git$/', '', rtrim($repositoryUri->getPath(), '/')));
+        $version = strtolower($version);
+
+        // The formats of GitRepositoryService
+        $formats = [
+            $repositoryPath . '/' . $version . '/composer.json',
+            $repositoryPath . '/raw/' . $version . '/composer.json',
+            $repositoryPath . '/raw/branch/' . $version . '/composer.json',
+            $repositoryPath . '/raw/tag/' . $version . '/composer.json',
+        ];
+        // Bitbucket Server clones from /scm/{project}/{package}, but serves files from another path
+        if (1 === preg_match('#^/scm/([^/]+)/([^/]+)$#', $repositoryPath, $matches)) {
+            $format = '/projects/' . $matches[1] . '/repos/' . $matches[2] . '/raw/composer.json?at=refs/';
+            $formats[] = $format . 'heads/' . $version;
+            $formats[] = $format . 'tags/' . $version;
+        }
+
+        return in_array($composerJsonPath . ('' === $composerJsonQuery ? '' : '?' . $composerJsonQuery), $formats, true);
     }
 
     private static function extractComposerJsonUrlFromRepositoryUrl(string $repositoryUrl, string $branch): string

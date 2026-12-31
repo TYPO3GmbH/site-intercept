@@ -25,4 +25,7 @@ when@test:
     test: true
     session:
       storage_factory_id: session.storage.factory.mock_file
-    csrf_protection: false
+    csrf_protection: true
+    # The tests submit forms without a token
+    form:
+      csrf_protection: false

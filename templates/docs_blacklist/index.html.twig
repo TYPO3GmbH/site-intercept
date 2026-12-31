@@ -19,10 +19,13 @@
                             <tr data-id="{{ repository.id }}">
                                 <td>{{ repository.repositoryUrl }}</td>
                                 <td data-type="actions" data-label="Actions">
-                                    <a class="datatable-action" title="Delete" href="{{ path('admin_docs_deployments_blacklist_delete_action', {'entryId': repository.getId()}) }}">
+                                    <form method="post" action="{{ path('admin_docs_deployments_blacklist_delete_action', {'entryId': repository.getId()}) }}">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('docs_admin_action') }}">
+                                    <button type="submit" class="datatable-action" title="Delete">
                                         <span class="datatable-action-icon">{{ icon('actions-delete') }}</span>
                                         <span class="datatable-action-label datatable-visually-hidden">Delete</span>
-                                    </a>
+                                    </button>
+                                    </form>
                                 </td>
                             </tr>
                         {% else %}

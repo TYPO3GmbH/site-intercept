@@ -36,6 +36,7 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\IsCsrfTokenValid;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use T3G\Bundle\Keycloak\Security\KeyCloakUser;
 
@@ -175,8 +176,9 @@ class DeploymentsController extends AbstractController
     /**
      * @throws DocsPackageDoNotCareBranch
      */
-    #[Route(path: '/admin/docs/deployments/approve/{documentationJarId}', name: 'admin_docs_deployments_approve_action', requirements: ['documentationJarId' => '\d+'])]
+    #[Route(path: '/admin/docs/deployments/approve/{documentationJarId}', name: 'admin_docs_deployments_approve_action', requirements: ['documentationJarId' => '\d+'], methods: ['POST'])]
     #[IsGranted('ROLE_DOCUMENTATION_MAINTAINER')]
+    #[IsCsrfTokenValid('docs_admin_action')]
     public function approve(int $documentationJarId): Response
     {
         $originalJar = $this->documentationJarRepository->find($documentationJarId) ?? throw $this->createNotFoundException('Cannot find documentation with id ' . $documentationJarId);
@@ -194,8 +196,9 @@ class DeploymentsController extends AbstractController
         return $this->redirectToRoute('admin_docs_deployments');
     }
 
-    #[Route(path: '/admin/docs/render', name: 'admin_docs_render')]
+    #[Route(path: '/admin/docs/render', name: 'admin_docs_render', methods: ['POST'])]
     #[IsGranted('ROLE_DOCUMENTATION_MAINTAINER')]
+    #[IsCsrfTokenValid('docs_admin_action')]
     public function renderDocs(Request $request): Response
     {
         $user = $this->getUser();
@@ -204,7 +207,7 @@ class DeploymentsController extends AbstractController
             $userIdentifier = $user->getDisplayName();
         }
 
-        $documentationJarId = (int) $request->get('documentation');
+        $documentationJarId = $request->query->getInt('documentation');
         $documentationJar = $this->documentationJarRepository->find($documentationJarId) ?? throw $this->createNotFoundException('Cannot find documentation with id ' . $documentationJarId);
 
         try {
@@ -245,8 +248,9 @@ class DeploymentsController extends AbstractController
         }
     }
 
-    #[Route(path: '/admin/docs/deployments/reset/{documentationJarId}', name: 'admin_docs_deployments_reset_action', requirements: ['documentationJarId' => '\d+'], methods: ['GET'])]
+    #[Route(path: '/admin/docs/deployments/reset/{documentationJarId}', name: 'admin_docs_deployments_reset_action', requirements: ['documentationJarId' => '\d+'], methods: ['POST'])]
     #[IsGranted('ROLE_ADMIN')]
+    #[IsCsrfTokenValid('docs_admin_action')]
     public function resetStatus(int $documentationJarId): Response
     {
         $jar = $this->documentationJarRepository->find($documentationJarId);
