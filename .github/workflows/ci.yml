@@ -172,6 +172,8 @@ jobs:
           SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
           SENTRY_ORG: typo3
           SENTRY_PROJECT: intercept
+          # The commands below need version 3, version 4 has another syntax and rejects --url for sentry.typo3.com
+          SENTRY_CLI_VERSION: 3.8.2
         run: |
           # Install Sentry CLI
           curl -sL https://sentry.io/get-cli/ | bash
