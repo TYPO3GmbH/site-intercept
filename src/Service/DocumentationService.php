@@ -97,11 +97,18 @@ readonly class DocumentationService
     }
 
     /**
+     * @return bool False if the package was moved to a renamed repository in the meantime
+     *
      * @throws DocsPackageDoNotCareBranch
      */
-    protected function handleBranches(array $branches, DocumentationJar $documentationJar): void
+    protected function handleBranches(array $branches, DocumentationJar $documentationJar): bool
     {
+        $repositoryUrl = $documentationJar->getRepositoryUrl();
         foreach ($branches as $branchName => $short) {
+            if ($this->hasMoved($documentationJar, $repositoryUrl)) {
+                return false;
+            }
+
             // Check if in the meantime someone already rendered this branch
             $alreadyExists = $this->docsRepository->findBy([
                 'repositoryUrl' => $documentationJar->getRepositoryUrl(),
@@ -161,12 +168,26 @@ readonly class DocumentationService
 
             $bambooBuildTriggered = $this->triggerBuild($doc);
             $doc->setBuildKey($bambooBuildTriggered->buildResultKey);
+
+            // The requests for this version take time, a push may have moved the package since
+            if ($this->hasMoved($documentationJar, $repositoryUrl)) {
+                return false;
+            }
             $this->entityManager->persist($doc);
 
             // Flushing in ForEach is needed in case Bamboo finishes the build before this command
             // has finished running through all the branches
             $this->entityManager->flush();
         }
+
+        return true;
+    }
+
+    private function hasMoved(DocumentationJar $documentationJar, string $repositoryUrl): bool
+    {
+        $this->entityManager->refresh($documentationJar);
+
+        return $documentationJar->getRepositoryUrl() !== $repositoryUrl;
     }
 
     /**
@@ -221,7 +242,10 @@ readonly class DocumentationService
         // No need to filter these anymore, this is already done in the service
         $branches = new GitRepositoryService()->getBranchesFromRepositoryUrl($documentationJar->getRepositoryUrl());
 
-        $this->handleBranches($branches, $documentationJar);
+        if (!$this->handleBranches($branches, $documentationJar)) {
+            // The record stays new, so the next run adds the missing versions with the current address
+            return;
+        }
 
         $documentationJar->setNew(false);
         $this->entityManager->persist($documentationJar);

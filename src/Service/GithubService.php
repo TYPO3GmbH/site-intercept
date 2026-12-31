@@ -23,6 +23,8 @@ use App\Extractor\GitPatchFile;
 use App\Strategy\GithubRst\StrategyResolver;
 use GuzzleHttp\ClientInterface;
 use GuzzleHttp\Exception\BadResponseException;
+use GuzzleHttp\Exception\GuzzleException;
+use GuzzleHttp\RequestOptions;
 
 /**
  * Fetch various detail information from GitHub.
@@ -36,6 +38,33 @@ readonly class GithubService
         private StrategyResolver $strategyResolver,
         private string $accessKey
     ) {
+    }
+
+    /**
+     * GitHub redirects the former address of a renamed or transferred repository to
+     * the repository itself, so its answer carries the address in use today. Null if
+     * the url is not a public GitHub repository or GitHub gives no usable answer.
+     */
+    public function getCurrentRepositoryUrl(string $repositoryUrl): ?string
+    {
+        if (1 !== preg_match('~^https://github\.com/([a-z0-9_-]+/[a-z0-9._-]+)\.git$~iD', $repositoryUrl, $matches)) {
+            return null;
+        }
+
+        try {
+            $response = $this->githubClient->request('GET', '/repos/' . $matches[1], [RequestOptions::TIMEOUT => 5]);
+            $repository = json_decode((string) $response->getBody(), true, 512, JSON_THROW_ON_ERROR);
+        } catch (GuzzleException|\JsonException) {
+            return null;
+        }
+
+        // The token may read private repositories, their names must not become guessable
+        if (false !== ($repository['private'] ?? null)) {
+            return null;
+        }
+        $currentUrl = $repository['clone_url'] ?? null;
+
+        return is_string($currentUrl) ? $currentUrl : null;
     }
 
     /**

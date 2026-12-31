@@ -27,6 +27,7 @@ final class DocsRenderingHistoryStatus
     public const string BRANCH_DELETED = 'branchDeleted';
     public const string BRANCH_NO_RST_CHANGES = 'branchNoRstChanges';
     public const string PACKAGE_DELETED = 'packageDeleted';
+    public const string REPOSITORY_RENAMED = 'repositoryRenamed';
     public const string TRIGGERED = 'triggered';
     public const string GITHUB_PING = 'githubPing';
     public const string HOOK_INVALID_PAYLOAD = 'invalidPayload';
@@ -48,6 +49,7 @@ final class DocsRenderingHistoryStatus
         self::HOOK_INVALID_PAYLOAD,
     ];
     public static array $success = [
+        self::REPOSITORY_RENAMED,
         self::TRIGGERED,
         self::GITHUB_PING,
     ];
@@ -66,6 +68,7 @@ final class DocsRenderingHistoryStatus
         self::BRANCH_DELETED => 'Branch has been deleted.',
         self::BRANCH_NO_RST_CHANGES => 'Branch has no rst file changes.',
         self::PACKAGE_DELETED => 'Package has been deleted.',
+        self::REPOSITORY_RENAMED => 'Repository address changed.',
         self::TRIGGERED => 'Rendering triggered.',
         self::GITHUB_PING => 'Github ping received.',
         self::HOOK_INVALID_PAYLOAD => 'Invalid payload in hook.',

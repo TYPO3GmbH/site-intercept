@@ -30,6 +30,14 @@ final class RepositoryUrlUtilityTest extends TestCase
         $this->assertSame($expectedName, RepositoryUrlUtility::extractRepositoryNameFromCloneUrl($url));
     }
 
+    public function testComposerJsonUrlKeepsGitInsideTheRepositoryName(): void
+    {
+        $this->assertSame(
+            'https://raw.githubusercontent.com/acme/acme.github.io/main/composer.json',
+            RepositoryUrlUtility::resolveComposerJsonUrl('https://github.com/acme/acme.github.io.git', 'main')
+        );
+    }
+
     public function testExtractRepositoryNameFromCloneUrlThrowsException(): void
     {
         $this->expectException(\InvalidArgumentException::class);

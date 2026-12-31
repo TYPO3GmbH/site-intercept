@@ -80,13 +80,31 @@ final class DocumentationServiceTest extends TestCase
         $this->assertSame(['acme/ext 1.0', 'acme/ext 3.0'], $rendered);
     }
 
+    public function testNoVersionIsAddedAfterAMoveToARenamedRepository(): void
+    {
+        // The push arrives after the first version was stored
+        $rendered = $this->renderNewRepository(['v1.0.0' => 'acme/ext', 'v2.0.0' => 'acme/ext', 'v3.0.0' => 'acme/ext'], movedAfterStoring: 'acme/ext 1.0');
+
+        $this->assertSame(['acme/ext 1.0'], $rendered);
+    }
+
+    public function testVersionIsNotAddedIfThePackageMovesMeanwhile(): void
+    {
+        // The push arrives while the second version is prepared
+        $rendered = $this->renderNewRepository(['v1.0.0' => 'acme/ext', 'v2.0.0' => 'acme/ext', 'v3.0.0' => 'acme/ext'], movedWhileRendering: 'acme/ext 2.0');
+
+        $this->assertSame(['acme/ext 1.0', 'acme/ext 2.0'], $rendered);
+    }
+
     /**
      * @param array<string, string> $packageNames Package name in the composer.json of each tag
      *
      * @return list<string> Package name and target directory of each triggered rendering
      */
-    private function renderNewRepository(array $packageNames): array
+    private function renderNewRepository(array $packageNames, ?string $movedAfterStoring = null, ?string $movedWhileRendering = null): array
     {
+        $isMoved = null !== $movedAfterStoring || null !== $movedWhileRendering;
+        $registeredUrl = $this->remote;
         $approved = new DocumentationJar()
             ->setRepositoryUrl($this->remote)
             ->setPackageName('acme/ext')
@@ -114,7 +132,7 @@ final class DocumentationServiceTest extends TestCase
             ])
             ->onlyMethods(['fetchRemoteComposerJson'])
             ->getMock();
-        $buildInformationService->expects($this->exactly(count($packageNames)))->method('fetchRemoteComposerJson')->willReturnCallback(
+        $buildInformationService->expects($isMoved ? $this->atLeastOnce() : $this->exactly(count($packageNames)))->method('fetchRemoteComposerJson')->willReturnCallback(
             static function (string $url) use ($packageNames): array {
                 foreach ($packageNames as $tag => $packageName) {
                     if (str_ends_with($url, $tag)) {
@@ -128,8 +146,11 @@ final class DocumentationServiceTest extends TestCase
         $rendered = [];
         $githubService = $this->createStub(GithubService::class);
         $githubService->method('triggerDocumentationPlan')->willReturnCallback(
-            static function (DeploymentInformation $deploymentInformation) use (&$rendered): BambooBuildTriggered {
+            static function (DeploymentInformation $deploymentInformation) use (&$rendered, &$registeredUrl, $movedWhileRendering): BambooBuildTriggered {
                 $rendered[] = $deploymentInformation->packageName . ' ' . $deploymentInformation->targetBranchDirectory;
+                if (end($rendered) === $movedWhileRendering) {
+                    $registeredUrl = 'https://github.com/current/ext.git';
+                }
 
                 return new BambooBuildTriggered('{"buildResultKey": "key"}');
             }
@@ -138,8 +159,16 @@ final class DocumentationServiceTest extends TestCase
         $stored = [];
         $entityManager = $this->createStub(EntityManagerInterface::class);
         $entityManager->method('persist')->willReturnCallback(
-            static function (DocumentationJar $documentationJar) use (&$stored): void {
+            static function (DocumentationJar $documentationJar) use (&$stored, &$registeredUrl, $movedAfterStoring): void {
                 $stored[] = $documentationJar->getPackageName() . ' ' . $documentationJar->getTargetBranchDirectory();
+                if (end($stored) === $movedAfterStoring) {
+                    $registeredUrl = 'https://github.com/current/ext.git';
+                }
+            }
+        );
+        $entityManager->method('refresh')->willReturnCallback(
+            static function (DocumentationJar $documentationJar) use (&$registeredUrl): void {
+                $documentationJar->setRepositoryUrl($registeredUrl);
             }
         );
 
@@ -152,8 +181,13 @@ final class DocumentationServiceTest extends TestCase
             $this->createStub(SlackService::class),
         )->handleNewRepository($approved);
 
-        $this->assertFalse($approved->isNew());
-        $this->assertSame([...$rendered, 'acme/ext main'], $stored);
+        if ($isMoved) {
+            $this->assertSame(['acme/ext 1.0'], $stored);
+            $this->assertTrue($approved->isNew(), 'The next run has to add the missing versions with the current address.');
+        } else {
+            $this->assertFalse($approved->isNew());
+            $this->assertSame([...$rendered, 'acme/ext main'], $stored);
+        }
 
         return $rendered;
     }

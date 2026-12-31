@@ -44,6 +44,8 @@ use Symfony\Component\Filesystem\Filesystem;
  */
 readonly class DocumentationBuildInformationService
 {
+    private const array DELETION_STATUSES = [DocumentationStatus::STATUS_DELETING, DocumentationStatus::STATUS_DELETED];
+
     public function __construct(
         private string $privateDir,
         private string $subDir,
@@ -180,6 +182,79 @@ readonly class DocumentationBuildInformationService
                 throw new DocsPackageRegisteredWithDifferentRepositoryException($deploymentInformation->packageName, 'Package ' . $deploymentInformation->packageName . ' from repository ' . $deploymentInformation->repositoryUrl . ' is already registered for repository ' . $record->getRepositoryUrl(), 1553090750);
             }
         }
+    }
+
+    /**
+     * Get the address a package is registered with, if it differs from the one of the build
+     * request. Null if there is nothing to move: the package is unknown, the address is the
+     * same, the package has more than one address or one of its versions is deleted.
+     */
+    public function getFormerRepositoryUrl(DeploymentInformation $deploymentInformation): ?string
+    {
+        $formerUrl = null;
+        foreach ($this->documentationJarRepository->findBy(['packageName' => $deploymentInformation->packageName]) as $record) {
+            if (in_array($record->getStatus(), self::DELETION_STATUSES, true)
+                || $record->getRepositoryUrl() === $deploymentInformation->repositoryUrl
+                || (null !== $formerUrl && $record->getRepositoryUrl() !== $formerUrl)
+            ) {
+                return null;
+            }
+            $formerUrl = $record->getRepositoryUrl();
+        }
+
+        return $formerUrl;
+    }
+
+    /**
+     * Register everything known for the former address with the repository of the build request.
+     * Approval and blacklist apply to an address, so all packages of the repository move
+     * together. A package with a version in deletion stays and moves with a later push. A
+     * package that is registered for the new address too also stays. The caller has to make
+     * sure that it is the same repository.
+     *
+     * @return bool False if the registration was changed in the meantime
+     */
+    public function moveToRepository(DeploymentInformation $deploymentInformation, string $formerUrl): bool
+    {
+        // Asking GitHub takes time, a maintainer may have deleted or blacklisted the package since
+        $records = $this->documentationJarRepository->findBy(['packageName' => $deploymentInformation->packageName]);
+        array_map($this->refresh(...), $records);
+        if ($this->getFormerRepositoryUrl($deploymentInformation) !== $formerUrl) {
+            // Another request may have moved the package while its versions were refreshed
+            array_map($this->refresh(...), $records);
+
+            return false;
+        }
+
+        $newUrl = $deploymentInformation->repositoryUrl;
+        $formerRecords = $this->documentationJarRepository->findBy(['repositoryUrl' => $formerUrl]);
+        // A push for the new address would render a version in deletion again. All versions of its
+        // package stay with it, because a package with two addresses is declined on every push.
+        $recordsInDeletion = array_filter(
+            $formerRecords,
+            static fn (DocumentationJar $record): bool => in_array($record->getStatus(), self::DELETION_STATUSES, true)
+        );
+        $stayingPackages = array_map(
+            static fn (DocumentationJar $record): string => $record->getPackageName(),
+            [...$recordsInDeletion, ...$this->documentationJarRepository->findBy(['repositoryUrl' => $newUrl])]
+        );
+        foreach ($formerRecords as $record) {
+            if (in_array($record->getPackageName(), $stayingPackages, true)) {
+                continue;
+            }
+            $record->setRepositoryUrl($newUrl);
+            $record->setPublicComposerJsonUrl(RepositoryUrlUtility::resolveComposerJsonUrl($newUrl, $record->getBranch()));
+        }
+        $this->entityManager->flush();
+        // Another request may have moved the package before the records were loaded
+        array_map($this->refresh(...), $records);
+
+        return true;
+    }
+
+    public function refresh(DocumentationJar $documentationJar): void
+    {
+        $this->entityManager->refresh($documentationJar);
     }
 
     /**

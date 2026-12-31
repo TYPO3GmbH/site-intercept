@@ -129,6 +129,7 @@ final readonly class RenderDocumentationService
                 return;
             }
             $buildInformation = $this->documentationBuildInformationService->generateBuildInformation($pushEvent, $composerAsObject);
+            $this->followRenamedRepository($buildInformation, $trigger, $userIdentifier);
             $this->documentationBuildInformationService->assertBuildWasTriggeredByRepositoryOwner($buildInformation);
             $documentationJar = $this->documentationBuildInformationService->registerDocumentationRendering($buildInformation);
             // Trigger build only if status is not already "I'm rendering". Else, only set a flag that re-rendering is needed.
@@ -278,10 +279,42 @@ final readonly class RenderDocumentationService
     }
 
     /**
+     * Hook payloads are not authenticated, so only GitHub can tell that the registered
+     * repository has the requested address now. Comparing with the current address also
+     * keeps a forged payload from moving a package back to a former address.
+     */
+    private function followRenamedRepository(DeploymentInformation $buildInformation, DocumentationRenderingTrigger $trigger, string $userIdentifier): void
+    {
+        $formerUrl = $this->documentationBuildInformationService->getFormerRepositoryUrl($buildInformation);
+        if (null === $formerUrl
+            || $this->repositoryBlacklistEntryRepository->isBlacklisted($formerUrl)
+            || $this->githubService->getCurrentRepositoryUrl($formerUrl) !== $buildInformation->repositoryUrl
+            || !$this->documentationBuildInformationService->moveToRepository($buildInformation, $formerUrl)
+        ) {
+            return;
+        }
+
+        $this->historyService->writeHistory(new HistoryEntryDto(
+            type: HistoryEntryType::DOCS_RENDERING,
+            status: DocsRenderingHistoryStatus::REPOSITORY_RENAMED,
+            triggeredBy: $trigger->toHistoryEntryTrigger(),
+            data: [
+                'message' => sprintf('Repository address changed from %s to %s.', $formerUrl, $buildInformation->repositoryUrl),
+                'formerRepository' => $formerUrl,
+                'repository' => $buildInformation->repositoryUrl,
+                'package' => $buildInformation->packageName,
+                'user' => $userIdentifier,
+            ]
+        ));
+    }
+
+    /**
      * @throws DocsPackageDoNotCareBranch
      */
     public function renderDocumentationByDocumentationJar(DocumentationJar $documentationJar, HistoryEntryTrigger $scope): DeploymentInformation
     {
+        // A push may have moved the package to a renamed repository since the record was loaded
+        $this->documentationBuildInformationService->refresh($documentationJar);
         $buildInformation = $this->documentationBuildInformationService->generateBuildInformationFromDocumentationJar($documentationJar);
         $documentationJar = $this->documentationBuildInformationService->registerDocumentationRendering($buildInformation);
         $buildTriggered = $this->githubService->triggerDocumentationPlan($buildInformation);

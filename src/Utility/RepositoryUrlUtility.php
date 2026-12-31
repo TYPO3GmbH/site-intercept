@@ -124,7 +124,7 @@ class RepositoryUrlUtility
     private static function extractFromGithub(string $repositoryUrl, string $branch): string
     {
         $repoService = GitRepositoryService::SERVICE_GITHUB;
-        $packageParts = explode('/', str_replace(['https://github.com/', '.git'], '', $repositoryUrl));
+        $packageParts = explode('/', preg_replace('/\.git$/', '', str_replace('https://github.com/', '', $repositoryUrl)));
         $parameters = [
             '{repoName}' => $packageParts[0] . '/' . $packageParts[1],
             '{version}' => $branch,
