@@ -13,8 +13,10 @@ namespace App\Controller;
 
 use App\Exception\DoNotCareException;
 use App\Extractor\GithubPushEventForCore;
+use App\Security\WebhookSignatureTrait;
 use App\Service\GithubService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -25,8 +27,12 @@ use Symfony\Component\Routing\Attribute\Route;
  */
 class GithubRstIssueController extends AbstractController
 {
+    use WebhookSignatureTrait;
+
     public function __construct(
         private readonly GithubService $githubService,
+        #[Autowire(env: 'GITHUB_HOOK_PING_SECRET')]
+        private readonly string $coreWebhookSecret,
     ) {
     }
 
@@ -36,6 +42,8 @@ class GithubRstIssueController extends AbstractController
     #[Route(path: '/create-rst-issue', name: 'docs_github_rst_issue_create', methods: ['POST'])]
     public function index(Request $request, string $githubChangelogToLogRepository): Response
     {
+        $this->assertValidSignature($request, $this->coreWebhookSecret);
+
         try {
             $pushEventInformation = new GithubPushEventForCore(json_decode($request->getContent(), true, 512, JSON_THROW_ON_ERROR));
             if ('main' !== $pushEventInformation->targetBranch) {

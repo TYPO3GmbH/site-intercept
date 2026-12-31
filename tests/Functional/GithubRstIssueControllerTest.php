@@ -13,6 +13,8 @@ namespace App\Tests\Functional;
 
 use GuzzleHttp\Client;
 use GuzzleHttp\Psr7\Response;
+use PHPUnit\Framework\Attributes\DataProvider;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 use T3G\LibTestHelper\Request\AssertRequestTrait;
 use T3G\LibTestHelper\Request\MockRequest;
@@ -69,9 +71,11 @@ final class GithubRstIssueControllerTest extends AbstractFunctionalWebTestCase
         $generalClient = $this->createMock(Client::class);
         $this->assertRequests($generalClient, $requestPool);
 
+        $request = require __DIR__ . '/Fixtures/GithubRstIssuePatchRequest.php';
         $response = new MockRequest($this->client)
             ->withMock('guzzle.client.general', $generalClient)
-            ->execute(require __DIR__ . '/Fixtures/GithubRstIssuePatchRequest.php');
+            ->setHeaders(['x-hub-signature-256' => $this->sign($request)])
+            ->execute($request);
         $this->assertSame(SymfonyResponse::HTTP_OK, $response->getStatusCode(), (string) $response->getContent());
     }
 
@@ -80,9 +84,11 @@ final class GithubRstIssueControllerTest extends AbstractFunctionalWebTestCase
         $generalClient = $this->createMock(Client::class);
         $generalClient->expects($this->never())->method('request');
 
+        $request = require __DIR__ . '/Fixtures/GithubRstIssuePatchBackportRequest.php';
         $response = new MockRequest($this->client)
             ->withMock('guzzle.client.general', $generalClient)
-            ->execute(require __DIR__ . '/Fixtures/GithubRstIssuePatchBackportRequest.php');
+            ->setHeaders(['x-hub-signature-256' => $this->sign($request)])
+            ->execute($request);
         $this->assertSame(SymfonyResponse::HTTP_OK, $response->getStatusCode(), (string) $response->getContent());
     }
 
@@ -91,9 +97,35 @@ final class GithubRstIssueControllerTest extends AbstractFunctionalWebTestCase
         $generalClient = $this->createMock(Client::class);
         $generalClient->expects($this->never())->method('request');
 
+        $request = require __DIR__ . '/Fixtures/GithubRstIssuePatchNoDocsChangesRequest.php';
         $response = new MockRequest($this->client)
             ->withMock('guzzle.client.general', $generalClient)
-            ->execute(require __DIR__ . '/Fixtures/GithubRstIssuePatchNoDocsChangesRequest.php');
+            ->setHeaders(['x-hub-signature-256' => $this->sign($request)])
+            ->execute($request);
         $this->assertSame(SymfonyResponse::HTTP_OK, $response->getStatusCode(), (string) $response->getContent());
+    }
+
+    #[DataProvider('invalidSignatureDataProvider')]
+    public function testRequestWithoutValidSignatureIsDeclined(array $headers): void
+    {
+        $generalClient = $this->createMock(Client::class);
+        $generalClient->expects($this->never())->method('request');
+
+        $response = new MockRequest($this->client)
+            ->withMock('guzzle.client.general', $generalClient)
+            ->setHeaders($headers)
+            ->execute(require __DIR__ . '/Fixtures/GithubRstIssuePatchRequest.php');
+        $this->assertSame(SymfonyResponse::HTTP_FORBIDDEN, $response->getStatusCode(), (string) $response->getContent());
+    }
+
+    public static function invalidSignatureDataProvider(): \Generator
+    {
+        yield 'no signature' => [[]];
+        yield 'signature of another secret' => [['x-hub-signature-256' => 'sha256=' . hash_hmac('sha256', (require __DIR__ . '/Fixtures/GithubRstIssuePatchRequest.php')->getContent(), 'another secret')]];
+    }
+
+    private function sign(Request $request): string
+    {
+        return 'sha256=' . hash_hmac('sha256', $request->getContent(), (string) $_ENV['GITHUB_HOOK_PING_SECRET']);
     }
 }
