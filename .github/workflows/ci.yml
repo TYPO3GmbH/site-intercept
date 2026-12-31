@@ -118,6 +118,8 @@ jobs:
       && (github.ref == 'refs/heads/master' || github.ref == 'refs/heads/develop')
       && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
+    # holds the SSH key of the website the branch deploys to
+    environment: ${{ github.ref_name }}
     steps:
       - name: Setup SSH Key
         env:
