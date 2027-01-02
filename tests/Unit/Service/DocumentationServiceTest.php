@@ -60,7 +60,7 @@ final class DocumentationServiceTest extends TestCase
 
     public function testMissingVersionsOfAnApprovedPackageAreRendered(): void
     {
-        $rendered = $this->renderNewRepository(['v1.0.0' => 'acme/ext', 'v2.0.0' => 'acme/ext', 'v3.0.0' => 'acme/ext']);
+        $rendered = $this->renderNewRepository(['main' => 'acme/ext', 'v1.0.0' => 'acme/ext', 'v2.0.0' => 'acme/ext', 'v3.0.0' => 'acme/ext']);
 
         $this->assertSame(['acme/ext 1.0', 'acme/ext 2.0', 'acme/ext 3.0'], $rendered);
     }
@@ -75,13 +75,13 @@ final class DocumentationServiceTest extends TestCase
     #[DataProvider('anotherPackageDataProvider')]
     public function testVersionsOfAnotherPackageAreSkipped(string $anotherPackage): void
     {
-        $rendered = $this->renderNewRepository(['v1.0.0' => 'acme/ext', 'v2.0.0' => $anotherPackage, 'v3.0.0' => 'acme/ext']);
+        $rendered = $this->renderNewRepository(['main' => 'acme/ext', 'v1.0.0' => 'acme/ext', 'v2.0.0' => $anotherPackage, 'v3.0.0' => 'acme/ext']);
 
         $this->assertSame(['acme/ext 1.0', 'acme/ext 3.0'], $rendered);
     }
 
     /**
-     * @param array<string, string> $packageNames Package name in the composer.json of each tag
+     * @param array<string, string> $packageNames Package name in the composer.json of each branch and tag
      *
      * @return list<string> Package name and target directory of each triggered rendering
      */
@@ -116,8 +116,8 @@ final class DocumentationServiceTest extends TestCase
             ->getMock();
         $buildInformationService->expects($this->exactly(count($packageNames)))->method('fetchRemoteComposerJson')->willReturnCallback(
             static function (string $url) use ($packageNames): array {
-                foreach ($packageNames as $tag => $packageName) {
-                    if (str_ends_with($url, $tag)) {
+                foreach ($packageNames as $version => $packageName) {
+                    if (str_ends_with($url, $version)) {
                         return ['name' => $packageName, 'type' => 'typo3-cms-extension', 'require' => ['typo3/cms-core' => '^14.3']];
                     }
                 }

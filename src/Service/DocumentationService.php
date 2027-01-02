@@ -17,14 +17,19 @@ use App\Exception\Composer\DocsComposerDependencyException;
 use App\Exception\Composer\DocsComposerMissingValueException;
 use App\Exception\ComposerJsonInvalidException;
 use App\Exception\ComposerJsonNotFoundException;
+use App\Exception\DisallowedComposerJsonUrlException;
 use App\Exception\DocsPackageDoNotCareBranch;
 use App\Exception\DocsPackageRegisteredWithDifferentRepositoryException;
+use App\Exception\InvalidComposerJsonUrlException;
+use App\Exception\UnknownComposerJsonUrlException;
 use App\Extractor\BambooBuildTriggered;
 use App\Extractor\DeploymentInformation;
 use App\Repository\DocumentationJarRepository;
 use App\Utility\RepositoryUrlUtility;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
+use Symfony\Component\Process\Exception\ProcessFailedException;
+use Symfony\Component\Process\Exception\ProcessTimedOutException;
 
 readonly class DocumentationService
 {
@@ -101,17 +106,7 @@ readonly class DocumentationService
      */
     protected function handleBranches(array $branches, DocumentationJar $documentationJar): void
     {
-        foreach ($branches as $branchName => $short) {
-            // Check if in the meantime someone already rendered this branch
-            $alreadyExists = $this->docsRepository->findBy([
-                'repositoryUrl' => $documentationJar->getRepositoryUrl(),
-                'targetBranchDirectory' => $short,
-            ]);
-
-            if (count($alreadyExists) > 0) {
-                continue;
-            }
-
+        foreach (array_keys($branches) as $branchName) {
             $doc = new DocumentationJar()
                 ->setRepositoryUrl($documentationJar->getRepositoryUrl())
                 ->setBranch($branchName);
@@ -149,6 +144,18 @@ readonly class DocumentationService
                     'package' => $documentationJar->getPackageName(),
                     'packageOfVersion' => $deploymentInformation->packageName,
                 ]);
+                continue;
+            }
+
+            // Check if in the meantime someone already rendered this branch. Several branches can share
+            // a target directory, e.g. 'master' and 'main', so the name of the branch is not enough
+            $alreadyExists = $this->docsRepository->findBy([
+                'repositoryUrl' => $deploymentInformation->repositoryUrl,
+                'packageName' => $deploymentInformation->packageName,
+                'targetBranchDirectory' => $deploymentInformation->targetBranchDirectory,
+            ]);
+
+            if (count($alreadyExists) > 0) {
                 continue;
             }
 
@@ -214,7 +221,12 @@ readonly class DocumentationService
     }
 
     /**
+     * @throws DisallowedComposerJsonUrlException
      * @throws DocsPackageDoNotCareBranch
+     * @throws InvalidComposerJsonUrlException
+     * @throws ProcessFailedException
+     * @throws ProcessTimedOutException
+     * @throws UnknownComposerJsonUrlException
      */
     public function handleNewRepository(DocumentationJar $documentationJar): void
     {
